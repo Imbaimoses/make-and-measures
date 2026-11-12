@@ -2,73 +2,32 @@
 
 A separate Django business-management project for MAKE & MEASURES.
 
-This repository is independent from the LPG inventory project and is intended for the early project foundation only.
+This repository is independent from the LPG inventory project. The current code is an early development foundation and is not production-ready or suitable for live transactions.
 
-## Status
-
-This is an initial project skeleton. It is not production-ready and must not be used for live transactions.
-
-## Local setup (Windows PowerShell)
+## Windows PowerShell setup
 
 ```powershell
-# 1) Create and activate a virtual environment
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-
-# 2) Install dependencies
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-
-# 3) Copy environment variables
 Copy-Item .env.example .env
-
-# 4) Create local database and run checks
-python manage.py migrate
 python manage.py check
+python manage.py test
 ```
 
-## Project structure
+The default local database configuration is SQLite. For local PostgreSQL, edit the untracked `.env` file: set `DB_ENGINE=django.db.backends.postgresql`, and set the PostgreSQL database name, user, and password. Never commit `.env` or share its secrets.
 
-```text
-make-measures/
-├── config/
-│   └── settings/
-├── apps/
-│   ├── accounts/
-│   ├── core/
-│   ├── catalog/
-│   ├── inventory/
-│   ├── suppliers/
-│   ├── purchases/
-│   ├── customers/
-│   ├── sales/
-│   ├── payments/
-│   ├── promotions/
-│   ├── commissions/
-│   ├── expenses/
-│   ├── returns/
-│   ├── receipts/
-│   ├── reports/
-│   └── audit/
-├── templates/
-├── static/
-├── media/
-├── requirements/
-├── tests/
-├── .env.example
-├── .gitignore
-├── manage.py
-├── requirements.txt
-├── README.md
-└── project_status.txt
-```
+Do not run migrations against PostgreSQL until the project defines its custom account model and initial migration plan. The existing SQLite database is disposable development data only; it is separate from the LPG database.
 
-## Next steps
+## Current foundation
 
-- Configure local PostgreSQL and verify the connection.
-- Create the initial Django apps and database models.
-- Implement authentication and role-based access.
-- Build the administrator dashboard and product catalogue.
-- Then add inventory, purchases, sales, payments, promotions, reports, and security tests.
+- Django project and settings split for development and production
+- Modular app package layout
+- Basic landing page and its first automated test
+- Local environment-variable loading
+- SQLite default and optional local PostgreSQL configuration
 
-Do not deploy or claim live functionality before the required checks are completed.
+## Planned work
+
+Implement the custom account model before the first PostgreSQL migration, then establish the relational model design, permissions, catalogue, inventory, and business workflows. Do not deploy or use for live transactions until security, payment, backup, restore, and acceptance testing are complete.
