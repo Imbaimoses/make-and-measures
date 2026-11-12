@@ -1,1 +1,2 @@
-Make & Measures repository write access check.
+# This file documents the project status.
+Current status: initial Django skeleton created and repository pushed.
