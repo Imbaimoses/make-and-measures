@@ -1,0 +1,77 @@
+{% extends "core/agents/base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+{% block heading %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<section class="users-welcome">
+    <div>
+        <span class="eyebrow">USER ACCOUNTS</span>
+        <h1>{{ page_title }}</h1>
+        <p>{{ page_description }}</p>
+    </div>
+    <a href="{% url 'agent_list' %}" class="secondary-button">
+        ← Back to users
+    </a>
+</section>
+
+<section class="content-panel account-form-panel">
+    <div class="users-panel-heading">
+        <div>
+            <h2>Account information</h2>
+            <p>Only username and password are required for a new user.</p>
+        </div>
+        <span class="panel-badge">ADMIN ONLY</span>
+    </div>
+
+    <form method="post" class="account-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="user-alert error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}
+                <small class="field-error">{{ error }}</small>
+            {% endfor %}
+        </div>
+
+        {% if not is_edit %}
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                <div class="password-wrap">
+                    {{ form.password }}
+                    <button type="button" class="password-toggle"
+                            data-password-toggle>Show</button>
+                </div>
+                {% for error in form.password.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+                <small class="form-hint">
+                    Any non-empty password is accepted.
+                </small>
+            </div>
+        {% endif %}
+
+        <div class="form-information">
+            <strong>Account permissions</strong>
+            <p>This account will automatically receive the Sales Agent role.</p>
+            {% if not is_edit %}
+                <p>The agent will be asked to change the password on first login.</p>
+            {% endif %}
+        </div>
+
+        <div class="form-actions">
+            <a href="{% url 'agent_list' %}" class="secondary-button">Cancel</a>
+            <button type="submit" class="primary-button">
+                {{ submit_label }} →
+            </button>
+        </div>
+    </form>
+</section>
+
+{% endblock %}

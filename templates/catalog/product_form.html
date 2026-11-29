@@ -1,0 +1,31 @@
+{% extends "core/workspace_base.html" %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block workspace_heading %}{{ page_title }}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=20261121-sunshine-motion-2">{% endblock %}
+{% block content %}
+<div class="catalogue-screen catalogue-admin-screen">
+<section class="catalogue-page-header"><div><span class="eyebrow">PRODUCT CATALOGUE</span><h1><svg class="section-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7 12 3l9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg>{{ page_title }}</h1><p>Add product details and the shoe sizes and colours available to customers.</p></div><a href="{% url 'product_list' %}" class="secondary-button">Back to products</a></section>
+<nav class="catalogue-form-tabs" aria-label="Product form sections"><a href="#productDetails">Product details</a><a href="#productVariants">Sizes and colours</a></nav>
+<form method="post" enctype="multipart/form-data" class="catalogue-form">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="catalogue-alert error">{{ form.non_field_errors }}</div>{% endif %}
+    <section class="content-panel form-panel" id="productDetails"><div class="form-section-heading"><span class="form-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7 12 3l9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><div><h2>Product details</h2><p>Information visible in the administrator catalogue.</p></div></div>
+        <div class="catalogue-form-grid">
+        {% for field in form %}<div class="catalogue-field {% if field.name == 'description' or field.name == 'image' %}field-wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}{% if field.name == "cost_price" %}<small class="field-help">Only administrators can see this cost.</small>{% endif %}</div>{% endfor %}
+        </div>
+    </section>
+    <section class="content-panel form-panel" id="productVariants"><div class="form-section-heading"><span class="form-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 9 5-9 5-9-5z"/><path d="M3 8v9l9 4 9-4V8M12 13v8"/></svg></span><div><h2>Sizes, colours, and stock</h2><p>Each row represents one product size and colour combination.</p></div></div>
+        {% if formset.non_form_errors %}<div class="catalogue-alert error">{{ formset.non_form_errors }}</div>{% endif %}
+        {{ formset.management_form }}<div id="variantRows" class="variant-rows" data-prefix="{{ formset.prefix }}">
+        {% for variant_form in formset %}<div class="variant-row" data-variant-row>{% for hidden in variant_form.hidden_fields %}{{ hidden }}{% endfor %}{% if variant_form.non_field_errors %}<div class="catalogue-alert error field-wide">{{ variant_form.non_field_errors }}</div>{% endif %}
+            {% for field in variant_form.visible_fields %}{% if field.name != "DELETE" %}<div class="catalogue-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endif %}{% endfor %}
+            <div class="variant-remove">{{ variant_form.DELETE }}<label for="{{ variant_form.DELETE.id_for_label }}">Remove variant</label></div>
+        </div>{% endfor %}</div>
+        <template id="emptyVariantForm"><div class="variant-row" data-variant-row>{% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}{% for field in formset.empty_form.visible_fields %}{% if field.name != "DELETE" %}<div class="catalogue-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endif %}{% endfor %}<div class="variant-remove">{{ formset.empty_form.DELETE }}<label for="{{ formset.empty_form.DELETE.id_for_label }}">Remove variant</label></div></div></template>
+        <button type="button" class="secondary-button add-variant-button" id="addVariantButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add another size or colour</button>
+    </section>
+    <div class="catalogue-form-actions"><a href="{% url 'product_list' %}" class="secondary-button">Cancel</a><button type="submit" class="primary-button">{{ button_text }}</button></div>
+</form>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/catalog.js' %}"></script>{% endblock %}

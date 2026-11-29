@@ -1,0 +1,179 @@
+{% extends "core/agents/base.html" %}
+
+{% block title %}Agents & Users{% endblock %}
+{% block heading %}Agents & Users{% endblock %}
+
+{% block content %}
+
+<section class="users-welcome">
+    <div>
+        <span class="eyebrow">TEAM MANAGEMENT</span>
+        <h1>Agents & Users</h1>
+        <p>Manage account access from one simple workspace.</p>
+    </div>
+    <a href="{% url 'agent_create' %}" class="primary-button">
+        + Add new user
+    </a>
+</section>
+
+<section class="users-stats">
+    <article class="user-stat-card">
+        <span>Total users</span>
+        <strong>{{ total_agents }}</strong>
+        <small>Non-archived accounts</small>
+    </article>
+    <article class="user-stat-card">
+        <span>Active users</span>
+        <strong>{{ active_agents }}</strong>
+        <small>Accounts enabled</small>
+    </article>
+    <article class="user-stat-card">
+        <span>Suspended</span>
+        <strong>{{ suspended_agents }}</strong>
+        <small>Temporarily disabled</small>
+    </article>
+    <article class="user-stat-card">
+        <span>Archived</span>
+        <strong>{{ archived_agents }}</strong>
+        <small>Historical records preserved</small>
+    </article>
+</section>
+
+<section class="content-panel users-directory">
+    <div class="users-panel-heading">
+        <div>
+            <h2>User directory</h2>
+            <p>Search accounts and manage their access.</p>
+        </div>
+        <span class="panel-badge">ADMIN ONLY</span>
+    </div>
+
+    <form method="get" class="users-search-form">
+        <input
+            type="search"
+            name="q"
+            value="{{ search }}"
+            placeholder="Search by username..."
+            aria-label="Search username"
+        >
+
+        <select name="status" aria-label="Filter account status">
+            <option value="all" {% if status == "all" %}selected{% endif %}>
+                All active and suspended
+            </option>
+            <option value="active" {% if status == "active" %}selected{% endif %}>
+                Active
+            </option>
+            <option value="suspended" {% if status == "suspended" %}selected{% endif %}>
+                Suspended
+            </option>
+            <option value="archived" {% if status == "archived" %}selected{% endif %}>
+                Archived
+            </option>
+        </select>
+
+        <button type="submit" class="secondary-button">Search</button>
+    </form>
+
+    <div class="users-list">
+        {% for agent in page_obj %}
+            <article class="user-record">
+                <div class="record-identity">
+                    <div class="record-avatar">
+                        {{ agent.username|slice:":1"|upper }}
+                    </div>
+                    <div class="record-name">
+                        <strong>{{ agent.username }}</strong>
+                        <small>Joined {{ agent.date_joined|date:"d M Y" }}</small>
+                    </div>
+                </div>
+
+                <div class="record-status">
+                    {% if agent.is_archived %}
+                        <span class="status-badge status-archived">Archived</span>
+                    {% elif agent.is_active %}
+                        <span class="status-badge status-active">Active</span>
+                    {% else %}
+                        <span class="status-badge status-suspended">Suspended</span>
+                    {% endif %}
+                </div>
+
+                <div class="record-actions">
+                    {% if not agent.is_archived %}
+                        <a href="{% url 'agent_edit' agent.pk %}"
+                           class="table-action edit-action">Edit username</a>
+
+                        <a href="{% url 'agent_password_reset' agent.pk %}"
+                           class="table-action reset-action">Change password</a>
+
+                        <form method="post"
+                              action="{% url 'agent_account_action' agent.pk %}"
+                              data-confirm="{% if agent.is_active %}Suspend this account?{% else %}Reactivate this account?{% endif %}">
+                            {% csrf_token %}
+                            {% if agent.is_active %}
+                                <input type="hidden" name="action" value="suspend">
+                                <button class="table-action danger-action" type="submit">
+                                    Suspend
+                                </button>
+                            {% else %}
+                                <input type="hidden" name="action" value="activate">
+                                <button class="table-action activate-action" type="submit">
+                                    Reactivate
+                                </button>
+                            {% endif %}
+                        </form>
+
+                        <form method="post"
+                              action="{% url 'agent_account_action' agent.pk %}"
+                              data-confirm="Archive this account? Its historical records will be preserved.">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="archive">
+                            <button class="table-action danger-action" type="submit">
+                                Archive
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="post"
+                              action="{% url 'agent_account_action' agent.pk %}"
+                              data-confirm="Restore and activate this account?">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="restore">
+                            <button class="table-action activate-action" type="submit">
+                                Restore account
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="users-empty">
+                <div class="empty-state-icon">♧</div>
+                <h3>No users found</h3>
+                <p>Add an account or change your search filters.</p>
+                <a href="{% url 'agent_create' %}" class="secondary-button">
+                    Add a user
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <div class="users-pagination">
+            {% if page_obj.has_previous %}
+                <a href="?q={{ search|urlencode }}&status={{ status|urlencode }}&page={{ page_obj.previous_page_number }}">
+                    ← Previous
+                </a>
+            {% endif %}
+
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+            {% if page_obj.has_next %}
+                <a href="?q={{ search|urlencode }}&status={{ status|urlencode }}&page={{ page_obj.next_page_number }}">
+                    Next →
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+
+{% endblock %}

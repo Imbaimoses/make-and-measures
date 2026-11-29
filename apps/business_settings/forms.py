@@ -1,0 +1,61 @@
+﻿from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from django import forms
+
+from .models import BusinessSetting
+
+
+class BusinessSettingForm(forms.ModelForm):
+    class Meta:
+        model = BusinessSetting
+        fields = [
+            "business_name",
+            "contact_phone",
+            "contact_email",
+            "business_address",
+            "currency",
+            "timezone",
+            "date_format",
+        ]
+
+        widgets = {
+            "business_name": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Make & Measures",
+            }),
+            "contact_phone": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Business phone number",
+            }),
+            "contact_email": forms.EmailInput(attrs={
+                "class": "form-control",
+                "placeholder": "Business email address",
+            }),
+            "business_address": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 3,
+                "placeholder": "Business location or address",
+            }),
+            "currency": forms.Select(attrs={
+                "class": "form-control",
+            }),
+            "timezone": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Africa/Nairobi",
+            }),
+            "date_format": forms.Select(attrs={
+                "class": "form-control",
+            }),
+        }
+
+    def clean_timezone(self):
+        timezone = self.cleaned_data["timezone"].strip()
+
+        try:
+            ZoneInfo(timezone)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise forms.ValidationError(
+                "Enter a valid timezone, for example Africa/Nairobi."
+            )
+
+        return timezone

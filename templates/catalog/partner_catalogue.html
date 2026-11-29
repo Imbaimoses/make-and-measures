@@ -1,0 +1,56 @@
+{% extends "core/workspace_base.html" %}
+{% load static %}
+{% block title %}Shoe Catalogue{% endblock %}
+{% block workspace_heading %}Shoe Catalogue{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=20261121-sales-checkout-1">{% endblock %}
+{% block content %}
+<div class="catalogue-screen partner-catalogue-page">
+<section class="partner-catalogue-hero">
+    <div class="partner-hero-copy">
+        <span class="eyebrow">YOUR PRODUCT RANGE</span>
+        <h1><svg class="section-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg>Find the right pair</h1>
+        <p>Welcome back, {{ user.full_name|default:user.username }}. Browse shoes, check the retail price, and find a size and colour that is in stock.</p>
+    </div>
+    <div class="partner-collection-count"><span class="count-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7 12 3l9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><div><strong>{{ page_obj.paginator.count }}</strong><span>shoe styles available</span></div></div>
+</section>
+<nav class="catalogue-category-tabs" aria-label="Shoe categories">
+    <a href="{% url 'partner_catalogue' %}?q={{ search|urlencode }}" {% if not category %}aria-current="page"{% endif %}>All shoes</a>
+    {% for value,label in categories %}<a href="{% url 'partner_catalogue' %}?q={{ search|urlencode }}&amp;category={{ value|urlencode }}" {% if category == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<section class="partner-catalogue-toolbar" aria-label="Search the catalogue">
+    <div class="partner-toolbar-heading"><h2>Available shoes</h2><p>Prices and stock shown here are current catalogue information.</p></div>
+    <form method="get" class="catalogue-filters">
+        <label class="filter-search"><span class="sr-only">Search shoes</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" name="q" value="{{ search }}" placeholder="Search by shoe name or SKU"></label>
+        <label><span class="sr-only">Filter by category</span><select name="category" class="form-control"><option value="">All categories</option>{% for value,label in categories %}<option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <button type="submit" class="secondary-button">Search</button>
+        {% if search or category %}<a class="filter-reset" href="{% url 'partner_catalogue' %}">Clear</a>{% endif %}
+    </form>
+</section>
+{% if page_obj.object_list %}
+<div class="product-grid partner-product-grid">
+    {% for product in page_obj %}
+    <article class="product-card partner-product-card">
+        <div class="product-card-image photo-theme-{{ product.category|lower }}">
+            {% if product.image %}<img data-product-image src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy"><span class="product-image-placeholder" data-image-fallback role="img" aria-label="Product photo unavailable" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3"/></svg></span>{% else %}<span class="product-image-placeholder" role="img" aria-label="No photo available"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3"/></svg></span>{% endif %}
+            <span class="product-photo-label">MAKE &amp; MEASURES</span>
+        </div>
+        <div class="product-card-body">
+            <span class="product-category">{{ product.get_category_display }}</span>
+            <h2>{{ product.name }}</h2>
+            <span class="product-sku">SKU {{ product.sku }}</span>
+            {% if product.description %}<p class="product-description">{{ product.description|truncatechars:140 }}</p>{% endif %}
+            <div class="partner-price"><span class="price-label">Selling price</span><strong>{{ product.selling_price|floatformat:2 }}</strong>{% if product.previous_price %}<del aria-label="Previous price">{{ product.previous_price|floatformat:2 }}</del>{% endif %}</div>
+            <div class="available-variants-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="M3 8v9l9 4 9-4V8M12 13v8"/></svg><span>Sizes and colours in stock</span></div>
+            <ul class="available-variants">{% for variant in product.variants.all %}<li><span><strong>Size {{ variant.size }}</strong><span>{{ variant.colour }}</span></span><span class="available-stock">{{ variant.stock_quantity }} available</span></li>{% empty %}<li class="no-variants">No variants are currently available.</li>{% endfor %}</ul>
+            <form method="post" action="{% url 'sales_cart_add' %}" class="catalogue-add-to-cart">{% csrf_token %}<label for="saleVariant{{ product.pk }}">Add a size to this sale</label><div class="catalogue-cart-controls"><select id="saleVariant{{ product.pk }}" name="variant_id" required aria-label="Choose size and colour for {{ product.name }}">{% for variant in product.variants.all %}<option value="{{ variant.pk }}">Size {{ variant.size }} · {{ variant.colour }} ({{ variant.stock_quantity }} available)</option>{% endfor %}</select><input type="number" name="quantity" value="1" min="1" inputmode="numeric" aria-label="Quantity of {{ product.name }}"><button type="submit" class="catalogue-add-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M13 7v6M10 10h6"/></svg><span>Add to cart</span></button></div></form>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<section class="content-panel catalogue-empty partner-empty"><span class="empty-state-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3"/></svg></span><h2>No shoes found</h2><p>Try another name or category. Only in-stock products are shown here.</p>{% if search or category %}<a class="secondary-button" href="{% url 'partner_catalogue' %}">View all available shoes</a>{% endif %}</section>
+{% endif %}
+{% if page_obj.has_other_pages %}<nav class="catalogue-pagination partner-pagination" aria-label="Catalogue pages">{% if page_obj.has_previous %}<a href="?q={{ search|urlencode }}&amp;category={{ category|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% else %}<span></span>{% endif %}<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?q={{ search|urlencode }}&amp;category={{ category|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% else %}<span></span>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/catalog.js' %}"></script>{% endblock %}

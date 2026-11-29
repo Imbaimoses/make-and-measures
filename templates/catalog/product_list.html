@@ -1,0 +1,57 @@
+{% extends "core/workspace_base.html" %}
+{% load static %}
+{% block title %}Products{% endblock %}
+{% block workspace_heading %}Product Catalogue{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=20261121-sunshine-motion-2">{% endblock %}
+{% block content %}
+<div class="catalogue-screen catalogue-admin-screen">
+<section class="catalogue-page-header">
+    <div><span class="eyebrow">BUSINESS MANAGEMENT</span><h1><svg class="section-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7 12 3l9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg>Product Catalogue</h1><p>Manage shoes, retail prices, photos, sizes, colours, and availability.</p></div>
+    <a href="{% url 'product_create' %}" class="primary-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add product</a>
+</section>
+<section class="catalogue-stats" aria-label="Product totals">
+    <article class="catalogue-stat"><span>Total products</span><strong>{{ total_products }}</strong></article>
+    <article class="catalogue-stat"><span>Active products</span><strong>{{ active_products }}</strong></article>
+    <article class="catalogue-stat"><span>Inactive products</span><strong>{{ inactive_products }}</strong></article>
+</section>
+<nav class="catalogue-status-tabs" aria-label="Product status">
+    <a href="?q={{ search|urlencode }}&amp;category={{ category|urlencode }}&amp;status=active" {% if status == "active" %}aria-current="page"{% endif %}>Active</a>
+    <a href="?q={{ search|urlencode }}&amp;category={{ category|urlencode }}&amp;status=all" {% if status == "all" %}aria-current="page"{% endif %}>All products</a>
+    <a href="?q={{ search|urlencode }}&amp;category={{ category|urlencode }}&amp;status=inactive" {% if status == "inactive" %}aria-current="page"{% endif %}>Inactive</a>
+    <a href="?q={{ search|urlencode }}&amp;category={{ category|urlencode }}&amp;status=archived" {% if status == "archived" %}aria-current="page"{% endif %}>Archived</a>
+</nav>
+<section class="content-panel catalogue-panel">
+    <form method="get" class="catalogue-filters">
+        <label class="filter-search"><span class="sr-only">Search products</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" name="q" value="{{ search }}" placeholder="Search by product name or SKU"></label>
+        <label><span class="sr-only">Filter by category</span><select name="category" class="form-control"><option value="">All categories</option>{% for value,label in categories %}<option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <input type="hidden" name="status" value="{{ status }}">
+        <button type="submit" class="secondary-button">Apply filters</button>
+        {% if search or category or status != "active" %}<a class="filter-reset" href="{% url 'product_list' %}">Clear</a>{% endif %}
+    </form>
+    {% if page_obj.object_list %}
+    <div class="product-grid">
+        {% for product in page_obj %}
+        <article class="product-card">
+            <div class="product-card-image">
+                {% if product.image %}<img data-product-image src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy"><span class="product-image-placeholder" data-image-fallback role="img" aria-label="Product photo unavailable" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3"/></svg></span>{% else %}<span class="product-image-placeholder" role="img" aria-label="No product photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3"/></svg></span>{% endif %}
+                <span class="product-status {% if product.is_archived %}is-archived{% elif product.is_active %}is-active{% else %}is-inactive{% endif %}">{% if product.is_archived %}Archived{% elif product.is_active %}Active{% else %}Inactive{% endif %}</span>
+            </div>
+            <div class="product-card-body">
+                <div class="product-title-row"><div><span class="product-category">{{ product.get_category_display }}</span><h2>{{ product.name }}</h2><span class="product-sku">SKU {{ product.sku }}</span></div></div>
+                {% if product.description %}<p class="product-description">{{ product.description|truncatechars:125 }}</p>{% endif %}
+                <div class="product-price-row"><div><small>Selling price</small><strong>{{ product.selling_price|floatformat:2 }}</strong></div><div><small>Cost price</small><strong>{{ product.cost_price|floatformat:2 }}</strong></div>{% if product.previous_price %}<div><small>Previous price</small><strong class="previous-price">{{ product.previous_price|floatformat:2 }}</strong></div>{% endif %}</div>
+                <div class="product-variants-summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="M3 8v9l9 4 9-4V8M12 13v8"/></svg><span>{{ product.variants.count }} variant{{ product.variants.count|pluralize }}</span><span class="variant-stock-total">{{ product.variants.all|length }} size and colour option{{ product.variants.all|length|pluralize }}</span></div>
+                {% if product.variants.all %}<ul class="admin-variant-list">{% for variant in product.variants.all %}<li><span>Size {{ variant.size }} · {{ variant.colour }}</span><span>{{ variant.stock_quantity }} in stock{% if not variant.is_active %} · inactive{% endif %}</span></li>{% endfor %}</ul>{% endif %}
+                <div class="product-card-actions">{% if product.is_archived %}<span class="archived-record-note">Archived product</span><form method="post" action="{% url 'product_restore' product.pk %}" data-confirm="Restore {{ product.name }} and make it active in the partner catalogue?">{% csrf_token %}<button type="submit" class="secondary-button">Restore product</button></form>{% else %}<a href="{% url 'product_edit' product.pk %}" class="secondary-button">Edit details</a><form method="post" action="{% url 'product_archive' product.pk %}" data-confirm="Archive {{ product.name }}? It will no longer appear in the partner catalogue.">{% csrf_token %}<button type="submit" class="text-danger-button">Archive</button></form>{% endif %}</div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="catalogue-empty"><span class="empty-state-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7 12 3l9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><h2>No products match these filters</h2><p>Try another search or add the first product to your catalogue.</p><a href="{% url 'product_create' %}" class="primary-button">Add product</a></div>
+    {% endif %}
+    {% if page_obj.has_other_pages %}<nav class="catalogue-pagination" aria-label="Product pages">{% if page_obj.has_previous %}<a href="?q={{ search|urlencode }}&amp;category={{ category|urlencode }}&amp;status={{ status|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% else %}<span></span>{% endif %}<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?q={{ search|urlencode }}&amp;category={{ category|urlencode }}&amp;status={{ status|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% else %}<span></span>{% endif %}</nav>{% endif %}
+</section>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/catalog.js' %}"></script>{% endblock %}

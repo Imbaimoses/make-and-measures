@@ -1,0 +1,18 @@
+{% extends "core/workspace_base.html" %}
+{% load static %}
+{% block title %}Sales{% endblock %}
+{% block workspace_heading %}Sales{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=20261121-sales-checkout-1">{% endblock %}
+{% block content %}
+<div class="catalogue-screen sales-screen">
+    <section class="sales-hero"><div><span class="eyebrow">BUSINESS MANAGEMENT</span><h1>Sales</h1><p>Review recorded sales, partners, payment methods, and sale totals.</p></div></section>
+    <section class="content-panel admin-sales-panel">
+        {% if page_obj.object_list %}
+        <div class="admin-sales-table-wrap"><table class="admin-sales-table"><thead><tr><th>Sale</th><th>Partner</th><th>Items</th><th>Payment</th><th>Status</th><th>Customer phone</th><th>M-Pesa code</th><th>Total</th><th>Recorded</th></tr></thead><tbody>
+            {% for sale in page_obj %}<tr><td>#{{ sale.pk }}</td><td>{{ sale.seller.full_name|default:sale.seller.username }}</td><td>{% for item in sale.items.all %}<span class="admin-sale-line">{{ item.product_name }} · {{ item.quantity }} × {{ item.size }} {{ item.colour }}</span>{% endfor %}</td><td><span class="payment-method-badge">{{ sale.get_payment_method_display }}</span></td><td>{{ sale.get_status_display }}{% if sale.mpesa_payment.result_description %}<small class="admin-sale-line">{{ sale.mpesa_payment.result_description }}</small>{% endif %}{% if sale.mpesa_payment.checkout_request_id and sale.mpesa_payment.status == "PENDING" or sale.mpesa_payment.checkout_request_id and sale.mpesa_payment.status == "UNKNOWN" or sale.mpesa_payment.checkout_request_id and sale.mpesa_payment.status == "REVIEW" %}<form method="post" action="{% url 'sales_check_mpesa' sale.mpesa_payment.pk %}">{% csrf_token %}<button type="submit" class="sales-status-check-button">Check status</button></form>{% endif %}</td><td>{{ sale.mpesa_payment.phone_number|default:"—" }}</td><td>{{ sale.mpesa_reference|default:"—" }}</td><td><strong>{{ sale.total_amount|floatformat:2 }}</strong></td><td>{{ sale.created_at|date:"M j, Y · g:i A" }}</td></tr>{% endfor %}
+        </tbody></table></div>
+        {% else %}<div class="sales-history-empty"><h2>No sales have been recorded yet</h2><p>Partner sales will appear here after payment is confirmed.</p></div>{% endif %}
+        {% if page_obj.has_other_pages %}<nav class="catalogue-pagination" aria-label="Sales pages">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Previous</a>{% else %}<span></span>{% endif %}<span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next</a>{% else %}<span></span>{% endif %}</nav>{% endif %}
+    </section>
+</div>
+{% endblock %}

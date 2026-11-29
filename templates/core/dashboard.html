@@ -1,0 +1,29 @@
+{% extends "core/workspace_base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% if user.role == "ADMIN" or user.is_superuser %}
+    <section class="welcome-section">
+        <div><span class="eyebrow">BUSINESS OVERVIEW</span><h1>Welcome back, {{ user.full_name|default:user.username }}</h1><p>Manage your Make &amp; Measures business workspace.</p><a class="home-catalogue-cta" href="{% url 'product_list' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg><span>Manage shoe catalogue</span><svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </section>
+    <section class="stats-grid">
+        <article class="stat-card"><div class="stat-card-top"><span>ACTIVE TEAM MEMBERS</span><span class="stat-icon" aria-hidden="true">&#9675;</span></div><div class="stat-value">{{ active_agents_count }}</div><p>Currently active team members</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>TEAM ACCOUNTS</span><span class="stat-icon" aria-hidden="true">&#9776;</span></div><div class="stat-value">{{ staff_accounts_count }}</div><p>Active staff accounts</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>PRODUCT CATALOGUE</span><span class="stat-icon" aria-hidden="true">&#9638;</span></div><div class="stat-value status-text">Available</div><p>Manage products, prices, photos, sizes, and colours.</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>SALES</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div><div class="stat-value status-text">Coming soon</div><p>Sales recording is not part of this phase.</p></article>
+    </section>
+    <section class="dashboard-panels">
+        <article class="content-panel"><div class="panel-heading"><div><h2>Product catalogue</h2><p>Maintain the shoes and variants available to your team.</p></div><span class="panel-badge">READY TO USE</span></div><div class="empty-state"><div class="empty-state-icon" aria-hidden="true">&#9638;</div><h3>Manage your shoe range</h3><p>Add or update product details, retail prices, sizes, colours, and availability.</p><a class="panel-action" href="{% url 'product_list' %}">Open products &#8594;</a></div></article>
+        <article class="content-panel"><div class="panel-heading"><div><h2>Team access</h2><p>Manage the accounts in your workspace.</p></div></div><div class="empty-state"><div class="empty-state-icon" aria-hidden="true">&#9675;</div><h3>Keep your team up to date</h3><p>Create and manage agent accounts from the team directory.</p><a class="panel-action" href="{% url 'agent_list' %}">Manage team &#8594;</a></div></article>
+    </section>
+{% else %}
+    <section class="welcome-section"><div><span class="eyebrow">YOUR WORKSPACE</span><h1>Hello, {{ user.full_name|default:user.username }}</h1><p>Browse published shoes and available sizes from your catalogue.</p><a class="home-catalogue-cta" href="{% url 'partner_catalogue' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg><span>Browse available shoes</span><svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div><span class="agent-id-badge">{{ user.staff_id|default:"Partner account" }}</span></section>
+    <section class="stats-grid agent-stats">
+        <article class="stat-card"><div class="stat-card-top"><span>SHOE CATALOGUE</span><span class="stat-icon" aria-hidden="true">&#9638;</span></div><div class="stat-value status-text">Available</div><p>Browse current products and in-stock variants.</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>MY SALES</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div><div class="stat-value status-text">Coming soon</div><p>Sales recording is not part of this phase.</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>MY PROFIT TODAY</span><span class="stat-icon" aria-hidden="true">&#9675;</span></div><div class="stat-value status-text">Coming soon</div><p>Partner profit summaries are not part of this phase.</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>ACCOUNT STATUS</span><span class="stat-icon" aria-hidden="true">&#10003;</span></div><div class="stat-value status-text">Active</div><p>Your account is currently enabled.</p></article>
+    </section>
+    <section class="content-panel agent-welcome-panel"><div class="panel-heading"><div><h2>Your shoe catalogue</h2><p>Browse active products and available variants.</p></div><span class="panel-badge">PARTNER ACCESS</span></div><div class="empty-state"><div class="empty-state-icon" aria-hidden="true">&#9638;</div><h3>Find a shoe for your customer</h3><p>See retail prices, product photos, sizes, colours, and available stock.</p></div></section>
+{% endif %}
+{% endblock %}

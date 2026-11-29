@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Make & Measures business workspace">
+    <title>{% block title %}Workspace{% endblock %} | Make & Measures</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261121-dashboard-home-cta-2">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="app-body {% if request.resolver_match.url_name == 'admin_dashboard' or request.resolver_match.url_name == 'agent_dashboard' %}dashboard-home{% endif %}">
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <a href="{% url 'home' %}" class="sidebar-brand">
+            <span class="brand-mark">M</span>
+            <span class="brand-name"><strong>MAKE &amp; MEASURES</strong><small>BUSINESS MANAGEMENT</small></span>
+        </a>
+        <div class="workspace-label">
+            {% if user.role == "ADMIN" or user.is_superuser %}MY BUSINESS PORTAL (ADMIN){% else %}MY BUSINESS PORTAL{% endif %}
+        </div>
+        <nav class="side-navigation" aria-label="Main navigation">
+            {% with route=request.resolver_match.url_name %}
+            {% if user.role == "ADMIN" or user.is_superuser %}
+                <a href="{% url 'admin_dashboard' %}" class="nav-link {% if route == 'admin_dashboard' %}active{% endif %}" {% if route == 'admin_dashboard' %}aria-current="page"{% endif %}>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg></span><span>Dashboard</span>
+                </a>
+                <div class="nav-section-label">BUSINESS MANAGEMENT</div>
+                <a href="{% url 'product_list' %}" class="nav-link catalogue-nav-link {% if route == 'product_list' or route == 'product_create' or route == 'product_edit' or route == 'product_restore' %}active{% endif %}" {% if route == 'product_list' or route == 'product_create' or route == 'product_edit' or route == 'product_restore' %}aria-current="page"{% endif %}>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7 12 3l9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><span>Products</span>
+                </a>
+                <span class="nav-link disabled-link"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="M3 8v9l9 4 9-4V8M12 13v8"/></svg></span><span>Inventory</span><small>Soon</small></span>
+                <a href="{% url 'admin_sales' %}" class="nav-link {% if route == 'admin_sales' %}active{% endif %}" {% if route == 'admin_sales' %}aria-current="page"{% endif %}>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span>Sales</span>
+                </a>
+                <a href="{% url 'agent_list' %}" class="nav-link {% if route == 'agent_list' or route == 'agent_create' or route == 'agent_edit' or route == 'agent_password_reset' %}active{% endif %}">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M19 8v8M15 12h8"/></svg></span><span>Team &amp; Accounts</span>
+                </a>
+                <div class="nav-section-label">SYSTEM</div>
+                <a href="{% url 'business_settings' %}" class="nav-link {% if route == 'business_settings' %}active{% endif %}">
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19 15 2 1-2 4-2-1a8 8 0 0 1-3 1l-1 2H9l-1-2a8 8 0 0 1-3-1l-2 1-2-4 2-1a8 8 0 0 1 0-4l-2-1 2-4 2 1a8 8 0 0 1 3-1l1-2h4l1 2a8 8 0 0 1 3 1l2-1 2 4-2 1a8 8 0 0 1 0 4z"/></svg></span><span>Settings</span>
+                </a>
+            {% else %}
+                <a href="{% url 'agent_dashboard' %}" class="nav-link {% if route == 'agent_dashboard' %}active{% endif %}" {% if route == 'agent_dashboard' %}aria-current="page"{% endif %}>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Home</span>
+                </a>
+                <div class="nav-section-label">MY BUSINESS PORTAL</div>
+                <a href="{% url 'partner_catalogue' %}" class="nav-link catalogue-nav-link {% if route == 'partner_catalogue' %}active{% endif %}" {% if route == 'partner_catalogue' %}aria-current="page"{% endif %}>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg></span><span>Shoe catalogue</span>
+                </a>
+                <a href="{% url 'my_sales' %}" class="nav-link {% if route == 'my_sales' %}active{% endif %}" {% if route == 'my_sales' %}aria-current="page"{% endif %}>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span>My Sales</span>{% if sales_cart_count %}<small class="cart-count-badge">{{ sales_cart_count }}</small>{% endif %}
+                </a>
+                <span class="nav-link disabled-link"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8H9.5a2 2 0 0 0 0 4h5a2 2 0 0 1 0 4H8"/></svg></span><span>My Profit</span><small>Soon</small></span>
+            {% endif %}
+            {% endwith %}
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-user">
+                <div class="user-avatar">{{ user.full_name|default:user.username|slice:":1"|upper }}</div>
+                <div class="user-details"><strong>{{ user.full_name|default:user.username }}</strong><small>{{ user.staff_id|default:"Account" }}</small></div>
+            </div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}<button type="submit" class="logout-button"><span aria-hidden="true">&#8617;</span> Sign out</button>
+            </form>
+        </div>
+    </aside>
+    <div class="main-shell">
+        <header class="topbar">
+            <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
+            <div class="topbar-heading"><span class="topbar-label">MAKE &amp; MEASURES</span><strong>{% block workspace_heading %}{% if user.role == "ADMIN" or user.is_superuser %}Administrator Dashboard{% else %}Agent Dashboard{% endif %}{% endblock %}</strong></div>
+            <div class="topbar-right"><span class="secure-indicator"><span></span> Secure workspace</span><div class="topbar-avatar">{{ user.full_name|default:user.username|slice:":1"|upper }}</div></div>
+        </header>
+        <main class="dashboard-content">
+            {% if messages %}<div class="workspace-messages">{% for message in messages %}<div class="workspace-message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+            {% block content %}{% endblock %}
+            <footer class="dashboard-footer"><span>&#169; Make &amp; Measures</span><span>Business management workspace</span></footer>
+        </main>
+    </div>
+</div>
+<script src="{% static 'js/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

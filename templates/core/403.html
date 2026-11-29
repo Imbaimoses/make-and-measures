@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Access denied | Make & Measures</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body class="error-page">
+
+    <div class="error-card">
+        <div class="brand-mark error-mark">M</div>
+
+        <span class="eyebrow">PROTECTED AREA</span>
+
+        <h1>Access denied</h1>
+
+        <p>
+            Your account does not have permission to access this page.
+            Make & Measures protects business information according
+            to your assigned role.
+        </p>
+
+        <a href="{% url 'home' %}" class="primary-button">
+            Return to my workspace →
+        </a>
+    </div>
+
+</body>
+</html>

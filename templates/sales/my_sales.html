@@ -1,0 +1,62 @@
+{% extends "core/workspace_base.html" %}
+{% load static %}
+{% block title %}My Sales{% endblock %}
+{% block workspace_heading %}My Sales{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=20261121-sales-checkout-1">{% endblock %}
+{% block content %}
+<div class="catalogue-screen sales-screen">
+    <section class="sales-hero">
+        <div><span class="eyebrow">PARTNER SALES DESK</span><h1>My Sales</h1><p>Build a sale, confirm how the customer paid, and the available stock updates when you record it.</p></div>
+        <a class="sales-hero-link" href="{% url 'partner_catalogue' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg>Browse shoes</a>
+    </section>
+
+    <div class="sales-workspace-grid">
+        <section class="content-panel sales-cart-panel" aria-labelledby="currentSaleHeading">
+            <div class="sales-section-heading"><div><span class="sales-kicker">CHECKOUT</span><h2 id="currentSaleHeading">Current sale</h2></div><span class="sales-item-count">{{ cart_lines|length }} item{{ cart_lines|length|pluralize }}</span></div>
+            {% if cart_lines %}
+                {% if cart_has_unavailable_items %}<div class="sales-warning" role="alert">One or more items no longer have enough stock. Remove them or return to the catalogue before confirming.</div>{% endif %}
+                <div class="sales-cart-items">
+                    {% for line in cart_lines %}
+                    <article class="sales-cart-item {% if not line.available %}is-unavailable{% endif %}">
+                        <div class="sales-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3"/></svg></div>
+                        <div class="sales-item-main"><strong>{{ line.variant.product.name }}</strong><span>Size {{ line.variant.size }} · {{ line.variant.colour }} · {{ line.quantity }} pair{{ line.quantity|pluralize }}</span>{% if not line.available %}<small>Currently unavailable or stock is too low</small>{% endif %}</div>
+                        <div class="sales-item-price"><span>{{ line.unit_price|floatformat:2 }} each</span><strong>{{ line.line_total|floatformat:2 }}</strong></div>
+                        <form method="post" action="{% url 'sales_cart_remove' line.variant.pk %}">{% csrf_token %}<button class="sales-remove-button" type="submit" aria-label="Remove {{ line.variant.product.name }} from sale">Remove</button></form>
+                    </article>
+                    {% endfor %}
+                </div>
+
+                <div class="sales-total-row"><span>Total to collect</span><strong>{{ cart_total|floatformat:2 }}</strong></div>
+                <form method="post" action="{% url 'sales_complete' %}" class="sales-payment-form">
+                    {% csrf_token %}
+                    {% if checkout_form.non_field_errors %}<div class="sales-warning" role="alert">{{ checkout_form.non_field_errors }}</div>{% endif %}
+                    <fieldset><legend>How did the customer pay?</legend><div class="payment-method-options">
+                        {% for radio in checkout_form.payment_method %}<label class="payment-method-choice">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+                    </div>{% for error in checkout_form.payment_method.errors %}<small class="sales-field-error">{{ error }}</small>{% endfor %}</fieldset>
+                    {% if mpesa_configured %}
+                    <div class="mpesa-payment-fields" data-mpesa-field hidden>
+                        <div class="mpesa-reference-field"><label for="{{ checkout_form.customer_phone.id_for_label }}">{{ checkout_form.customer_phone.label }}</label>{{ checkout_form.customer_phone }}{% for error in checkout_form.customer_phone.errors %}<small class="sales-field-error">{{ error }}</small>{% endfor %}<small class="sales-help-text">The customer receives a payment prompt on this phone.</small></div>
+                        <label class="payment-confirmation" data-mpesa-consent>{{ checkout_form.mpesa_consent }}<span>The customer agrees to receive the M-Pesa prompt.</span></label>{% for error in checkout_form.mpesa_consent.errors %}<small class="sales-field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    {% else %}<p class="sales-setup-note">M-Pesa is not connected yet. An administrator must finish Daraja setup before this option appears.</p>{% endif %}
+                    <label class="payment-confirmation" data-cash-confirmation>{{ checkout_form.cash_received }}<span>I confirm the customer has paid the full amount in cash.</span></label>{% for error in checkout_form.cash_received.errors %}<small class="sales-field-error">{{ error }}</small>{% endfor %}
+                    <p class="sales-payment-note">For M-Pesa, the sale completes only after Safaricom confirms the payment. Stock is reserved while the prompt is pending.</p>
+                    <button class="sales-complete-button" type="submit" {% if cart_has_unavailable_items %}disabled{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span data-cash-submit>Record cash sale and update stock</span><span data-mpesa-submit hidden>Send M-Pesa prompt</span></button>
+                </form>
+            {% else %}
+                <div class="sales-cart-empty"><span class="sales-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3"/></svg></span><h3>Your sale cart is empty</h3><p>Search the shoe catalogue and add the size and colour the customer wants.</p><a class="sales-hero-link" href="{% url 'partner_catalogue' %}">Find shoes</a></div>
+            {% endif %}
+        </section>
+
+        <section class="content-panel sales-history-panel" aria-labelledby="recentSalesHeading">
+            <div class="sales-section-heading"><div><span class="sales-kicker">YOUR RECORDS</span><h2 id="recentSalesHeading">Recent sales</h2></div></div>
+                    {% for sale in recent_sales %}
+                <article class="sales-history-item"><div><strong>Sale #{{ sale.pk }}</strong><span>{{ sale.created_at|date:"M j, Y · g:i A" }} · {{ sale.get_payment_method_display }}{% if sale.mpesa_reference %} · {{ sale.mpesa_reference }}{% endif %}</span><small>{{ sale.items.all|length }} item{{ sale.items.all|pluralize }} · {{ sale.get_status_display }}</small>{% if sale.mpesa_payment.checkout_request_id and sale.mpesa_payment.status == "PENDING" or sale.mpesa_payment.checkout_request_id and sale.mpesa_payment.status == "UNKNOWN" or sale.mpesa_payment.checkout_request_id and sale.mpesa_payment.status == "REVIEW" %}<form method="post" action="{% url 'sales_check_mpesa' sale.mpesa_payment.pk %}">{% csrf_token %}<button type="submit" class="sales-status-check-button">Check M-Pesa status</button></form>{% endif %}</div><strong class="sales-history-total">{{ sale.total_amount|floatformat:2 }}</strong></article>
+            {% empty %}
+                <div class="sales-history-empty"><p>Your completed sales will appear here.</p></div>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/sales.js' %}?v=20261121-sales-checkout-1"></script>{% endblock %}
