@@ -311,6 +311,7 @@ class LiveDashboardFinanceTests(TestCase):
         self.assertEqual(response.context["revenue_today"], Decimal("400.00"))
         self.assertEqual(response.context["gross_profit_today"], Decimal("100.00"))
         self.assertEqual(response.context["commission_today"], Decimal("20.00"))
+        self.assertEqual(response.context["partner_profit_today"], Decimal("20.00"))
         self.assertEqual(response.context["expense_today"], Decimal("30.00"))
         self.assertEqual(response.context["net_profit_today"], Decimal("50.00"))
 
@@ -320,4 +321,6 @@ class LiveDashboardFinanceTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["revenue_today"], Decimal("400.00"))
         self.assertEqual(response.context["commission_today"], Decimal("20.00"))
+        self.assertEqual(response.context["my_profit_today"], Decimal("20.00"))
+        self.assertEqual(response.context["my_total_profit"], Decimal("20.00"))
         self.assertNotContains(response, "Delivery transport")
