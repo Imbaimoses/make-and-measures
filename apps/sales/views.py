@@ -9,6 +9,7 @@ from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from apps.business_settings.models import BusinessSetting
 from apps.catalog.models import ProductVariant
 from apps.commissions.models import CommissionSettings
 from apps.commissions.services import accrue_sale_commissions
@@ -91,6 +92,8 @@ def _cart_lines(request):
 def _render_my_sales(request, checkout_form=None):
     mpesa_configured = mpesa_is_configured()
     cart_lines, cart_total = _cart_lines(request)
+    business_settings = BusinessSetting.load()
+    sticker_name = business_settings.payment_qr_sticker.name.lower() if business_settings.payment_qr_sticker else ""
     recent_sales = (
         Sale.objects.filter(seller=request.user)
         .select_related("mpesa_payment")
@@ -104,6 +107,8 @@ def _render_my_sales(request, checkout_form=None):
         "recent_sales": recent_sales,
         "cart_has_unavailable_items": any(not line["available"] for line in cart_lines),
         "mpesa_configured": mpesa_configured,
+        "business_settings": business_settings,
+        "payment_sticker_is_pdf": sticker_name.endswith(".pdf"),
     })
 
 
@@ -259,6 +264,7 @@ def complete_sale(request):
             sale = Sale.objects.create(
                 seller=request.user,
                 payment_method=payment_method,
+                mpesa_reference=form.cleaned_data.get("manual_reference", ""),
                 status=Sale.Status.PENDING if is_mpesa else Sale.Status.COMPLETE,
                 total_amount=total,
             )
@@ -304,7 +310,7 @@ def complete_sale(request):
         request.session.pop(CART_SESSION_KEY, None)
         messages.success(
             request,
-            f"Sale #{sale.pk} recorded. Stock has been updated automatically.",
+            f"Sale #{sale.pk} recorded with {sale.get_payment_method_display()}. Stock has been updated automatically.",
         )
         return redirect("my_sales")
 
