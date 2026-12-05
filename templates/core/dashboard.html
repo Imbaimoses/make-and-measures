@@ -12,7 +12,7 @@
         <article class="stat-card"><div class="stat-card-top"><span>ACTIVE TEAM MEMBERS</span><span class="stat-icon" aria-hidden="true">&#9675;</span></div><div class="stat-value">{{ active_agents_count }}</div><p>Currently active team members</p></article>
         <article class="stat-card"><div class="stat-card-top"><span>TEAM ACCOUNTS</span><span class="stat-icon" aria-hidden="true">&#9776;</span></div><div class="stat-value">{{ staff_accounts_count }}</div><p>Active staff accounts</p></article>
         <article class="stat-card"><div class="stat-card-top"><span>PRODUCT CATALOGUE</span><span class="stat-icon" aria-hidden="true">&#9638;</span></div><div class="stat-value">{{ catalogue_products_count }}</div><p>Active shoes in your catalogue.</p></article>
-        <article class="stat-card"><div class="stat-card-top"><span>SALES</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div><div class="stat-value status-text">Coming soon</div><p>Sales recording is not part of this phase.</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>SALES</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div><div class="stat-value status-text">Coming soon</div><p>Sales recording will be available in this workspace.</p></article>
     </section>
     <section class="dashboard-panels">
         <article class="content-panel dashboard-products-panel">
@@ -20,18 +20,18 @@
             {% url 'product_list' as catalogue_url %}
             {% include "core/_dashboard_shoes.html" with catalogue_url=catalogue_url is_admin_dashboard=True %}
         </article>
-        <article class="content-panel"><div class="panel-heading"><div><h2>Team access</h2><p>Manage the accounts in your workspace.</p></div></div><div class="empty-state"><div class="empty-state-icon" aria-hidden="true">&#9675;</div><h3>Keep your team up to date</h3><p>Create and manage agent accounts from the team directory.</p><a class="panel-action" href="{% url 'agent_list' %}">Manage team &#8594;</a></div></article>
+        <article class="content-panel"><div class="panel-heading"><div><h2>Team access</h2><p>Manage the accounts in your workspace.</p></div></div><div class="empty-state"><div class="empty-state-icon" aria-hidden="true">&#9675;</div><h3>Keep your team up to date</h3><p>Create and manage team accounts from the team directory.</p><a class="panel-action" href="{% url 'agent_list' %}">Manage team &#8594;</a></div></article>
     </section>
 {% else %}
-    <section class="welcome-section"><div><span class="eyebrow">YOUR WORKSPACE</span><h1>Hello, {{ user.full_name|default:user.username }}</h1><p>Browse published shoes and available sizes from your catalogue.</p><a class="home-catalogue-cta" href="{% url 'partner_catalogue' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg><span>Browse available shoes</span><svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div><span class="agent-id-badge">{{ user.staff_id|default:"Partner account" }}</span></section>
+    <section class="welcome-section"><div><span class="eyebrow">BUSINESS OVERVIEW</span><h1>Welcome back, {{ user.full_name|default:user.username }}</h1><p>Your Make &amp; Measures business workspace. View the product catalogue, prices and available stock.</p><a class="home-catalogue-cta" href="{% url 'partner_catalogue' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg><span>View product catalogue</span><svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></section>
     <section class="stats-grid agent-stats">
-        <article class="stat-card"><div class="stat-card-top"><span>SHOES IN STOCK</span><span class="stat-icon" aria-hidden="true">&#9638;</span></div><div class="stat-value">{{ catalogue_products_count }}</div><p>Active products with available sizes.</p></article>
-        <article class="stat-card"><div class="stat-card-top"><span>MY SALES</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div><div class="stat-value status-text">Coming soon</div><p>Sales recording is not part of this phase.</p></article>
-        <article class="stat-card"><div class="stat-card-top"><span>MY PROFIT TODAY</span><span class="stat-icon" aria-hidden="true">&#9675;</span></div><div class="stat-value status-text">Coming soon</div><p>Partner profit summaries are not part of this phase.</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>PRODUCT CATALOGUE</span><span class="stat-icon" aria-hidden="true">&#9638;</span></div><div class="stat-value">{{ catalogue_products_count }}</div><p>Active shoes in the product catalogue.</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>SALES</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div><div class="stat-value status-text">Coming soon</div><p>Sales recording is not part of this phase.</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>MY PROFIT TODAY</span><span class="stat-icon" aria-hidden="true">&#9675;</span></div><div class="stat-value status-text">Coming soon</div><p>Your profit summary will be available here.</p></article>
         <article class="stat-card"><div class="stat-card-top"><span>ACCOUNT STATUS</span><span class="stat-icon" aria-hidden="true">&#10003;</span></div><div class="stat-value status-text">Active</div><p>Your account is currently enabled.</p></article>
     </section>
     <section class="content-panel agent-welcome-panel dashboard-products-panel">
-        <div class="panel-heading"><div><h2>Shoes available to you</h2><p>Active products with stock and retail prices only.</p></div><span class="panel-badge">{{ catalogue_products_count }} AVAILABLE</span></div>
+        <div class="panel-heading"><div><h2>Recently added shoes</h2><p>Your active products, photos, prices and available sizes.</p></div><span class="panel-badge">{{ catalogue_products_count }} ACTIVE</span></div>
         {% url 'partner_catalogue' as catalogue_url %}
         {% include "core/_dashboard_shoes.html" with catalogue_url=catalogue_url is_admin_dashboard=False %}
     </section>
