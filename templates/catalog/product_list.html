@@ -2,11 +2,11 @@
 {% load static %}
 {% block title %}Products{% endblock %}
 {% block workspace_heading %}Product Catalogue{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=20261121-sunshine-motion-2">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=20261205-shoe-display"><link rel="stylesheet" href="{% static 'css/shoe-display.css' %}?v=1">{% endblock %}
 {% block content %}
 <div class="catalogue-screen catalogue-admin-screen">
 <section class="catalogue-page-header">
-    <div><span class="eyebrow">BUSINESS MANAGEMENT</span><h1><svg class="section-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7 12 3l9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg>Product Catalogue</h1><p>Manage shoes, retail prices, photos, sizes, colours, and availability.</p></div>
+    <div><span class="eyebrow">BUSINESS MANAGEMENT</span><h1><svg class="section-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7 12 3l9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg>Product Catalogue</h1><p>Manage each shoe design, its product code, sizes, stock and prices.</p></div>
     <a href="{% url 'product_create' %}" class="primary-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add product</a>
 </section>
 <section class="catalogue-stats" aria-label="Product totals">
@@ -39,9 +39,9 @@
             <div class="product-card-body">
                 <div class="product-title-row"><div><span class="product-category">{{ product.get_category_display }}</span><h2>{{ product.name }}</h2><span class="product-sku">SKU {{ product.sku }}</span></div></div>
                 {% if product.description %}<p class="product-description">{{ product.description|truncatechars:125 }}</p>{% endif %}
-                <div class="product-price-row"><div><small>Selling price</small><strong>{{ product.selling_price|floatformat:2 }}</strong></div><div><small>Cost price</small><strong>{{ product.cost_price|floatformat:2 }}</strong></div>{% if product.previous_price %}<div><small>Previous price</small><strong class="previous-price">{{ product.previous_price|floatformat:2 }}</strong></div>{% endif %}</div>
+                <div class="mm-price-panel" role="group" aria-label="Product prices"><span class="mm-price-kicker">OUR SELLING PRICE</span><div class="mm-price-main"><span class="mm-price-currency">KSh</span><strong>{{ product.selling_price|floatformat:2 }}</strong></div><div class="mm-price-foot"><span>Price per pair</span>{% if product.previous_price %}<del class="mm-price-old">KSh {{ product.previous_price|floatformat:2 }}</del>{% endif %}</div><span class="mm-cost-note">Private cost · KSh {{ product.cost_price|floatformat:2 }}</span></div>
                 <div class="product-variants-summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="M3 8v9l9 4 9-4V8M12 13v8"/></svg><span>{{ product.variants.count }} variant{{ product.variants.count|pluralize }}</span><span class="variant-stock-total">{{ product.variants.all|length }} size and colour option{{ product.variants.all|length|pluralize }}</span></div>
-                {% if product.variants.all %}<ul class="admin-variant-list">{% for variant in product.variants.all %}<li><span>Size {{ variant.size }} · {{ variant.colour }}</span><span>{{ variant.stock_quantity }} in stock{% if not variant.is_active %} · inactive{% endif %}</span></li>{% endfor %}</ul>{% endif %}
+                {% if product.variants.all %}<div class="mm-size-stock"><div class="mm-size-stock-heading"><span>SIZE &amp; QUANTITY</span><span>Pairs in stock</span></div><div class="mm-size-stock-list">{% for variant in product.variants.all %}{% if variant.is_active %}<div class="mm-size-stock-item {% if variant.stock_quantity == 0 %}is-empty{% endif %}"><strong>Size {{ variant.size }}</strong><span>{{ variant.stock_quantity }} pairs</span></div>{% endif %}{% endfor %}</div></div>{% endif %}
                 <div class="product-card-actions">{% if product.is_archived %}<span class="archived-record-note">Archived product</span><form method="post" action="{% url 'product_restore' product.pk %}" data-confirm="Restore {{ product.name }} and make it active in the partner catalogue?">{% csrf_token %}<button type="submit" class="secondary-button">Restore product</button></form>{% else %}<a href="{% url 'product_edit' product.pk %}" class="secondary-button">Edit details</a><form method="post" action="{% url 'product_archive' product.pk %}" data-confirm="Archive {{ product.name }}? It will no longer appear in the partner catalogue.">{% csrf_token %}<button type="submit" class="text-danger-button">Archive</button></form>{% endif %}</div>
             </div>
         </article>
