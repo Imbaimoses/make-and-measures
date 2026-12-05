@@ -47,6 +47,7 @@
             </div>
             {% if formset.non_form_errors %}<div class="catalogue-alert error">{{ formset.non_form_errors }}</div>{% endif %}
             {{ formset.management_form }}
+            <p class="field-help" aria-live="polite">Add as many sizes as you need. Each row is saved as its own stock size.</p>
             <div id="variantRows" class="variant-rows simple-size-rows" data-prefix="{{ formset.prefix }}">
                 {% for variant_form in formset %}
                     <div class="variant-row" data-variant-row>
@@ -88,4 +89,4 @@
     </form>
 </div>
 {% endblock %}
-{% block extra_js %}<script src="{% static 'js/catalog.js' %}"></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/catalog.js' %}?v=20261206-size-rows-2"></script>{% endblock %}
