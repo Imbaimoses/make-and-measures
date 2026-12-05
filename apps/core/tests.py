@@ -3,6 +3,7 @@ from django.urls import reverse
 
 from apps.accounts.models import User
 from apps.accounts.admin import make_measures_admin_site
+from apps.catalog.models import Product, ProductVariant
 
 
 class DashboardAccessTests(TestCase):
@@ -134,6 +135,56 @@ class DashboardAccessTests(TestCase):
             reverse("admin_dashboard"),
             fetch_redirect_response=False,
         )
+
+    
+    def test_admin_dashboard_displays_active_shoes_and_cost_price(self):
+        product = Product.objects.create(
+            name="Dashboard Test Shoe",
+            sku="DASH-ADMIN-001",
+            category="CASUAL",
+            cost_price="1200.00",
+            selling_price="2500.00",
+        )
+        ProductVariant.objects.create(
+            product=product, size="42", colour="Black", stock_quantity=3
+        )
+        self.client.force_login(self.admin_user)
+        response = self.client.get(reverse("admin_dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Dashboard Test Shoe")
+        self.assertContains(response, "1200.00")
+        self.assertContains(response, "2500.00")
+        self.assertContains(response, "3 in stock")
+
+    def test_partner_dashboard_displays_only_active_in_stock_shoes_and_hides_cost(self):
+        available = Product.objects.create(
+            name="Partner Available Shoe",
+            sku="DASH-PARTNER-001",
+            category="CASUAL",
+            cost_price="1200.00",
+            selling_price="2500.00",
+        )
+        ProductVariant.objects.create(
+            product=available, size="41", colour="Brown", stock_quantity=2
+        )
+        out_of_stock = Product.objects.create(
+            name="Out Of Stock Shoe",
+            sku="DASH-PARTNER-002",
+            category="CASUAL",
+            cost_price="1000.00",
+            selling_price="2000.00",
+        )
+        ProductVariant.objects.create(
+            product=out_of_stock, size="40", colour="Black", stock_quantity=0
+        )
+        self.client.force_login(self.agent_user)
+        response = self.client.get(reverse("agent_dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Partner Available Shoe")
+        self.assertContains(response, "41")
+        self.assertNotContains(response, "Out Of Stock Shoe")
+        self.assertNotContains(response, "1200.00")
+        self.assertContains(response, "2500.00")
 
     def test_logout_requires_post(self):
         self.client.force_login(self.admin_user)
