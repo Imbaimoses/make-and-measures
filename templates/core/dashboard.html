@@ -59,7 +59,7 @@
 </section>
 {% else %}
 <section class="welcome-section"><div><span class="eyebrow">BUSINESS OVERVIEW</span><h1>Welcome back, {{ user.full_name|default:user.username }}</h1><p>Your sales performance and partner earnings at a glance.</p><a class="home-catalogue-cta" href="{% url 'partner_catalogue' %}"><span>View product catalogue</span></a></div></section>
-<section class="performance-section">
+<section class="performance-section" id="partner-earnings">
     <div class="performance-heading"><div><span class="eyebrow">YOUR PERFORMANCE</span><h2>Sales &amp; earnings</h2><p>Your completed sales and automatically calculated commission.</p></div><span class="live-indicator"><i></i> LIVE · Updated {{ dashboard_refreshed_at|date:"H:i:s" }}</span></div>
     <div class="performance-kpis partner-kpis">
         <article class="performance-card primary"><span>YOUR SALES · TODAY</span><strong>KSh {{ revenue_today|floatformat:2 }}</strong><small>KSh {{ revenue_week|floatformat:2 }} this week</small></article>
