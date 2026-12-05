@@ -3,6 +3,41 @@ from django.urls import reverse
 
 from apps.accounts.models import User
 from apps.catalog.models import Product, ProductVariant
+from .forms import SaleCheckoutForm
+from .models import Sale
+
+
+class ManualPaymentFormTests(TestCase):
+    def test_buy_goods_requires_reference_and_received_confirmation(self):
+        form = SaleCheckoutForm(data={"payment_method": Sale.PaymentMethod.BUYGOODS})
+        self.assertFalse(form.is_valid())
+        self.assertIn("manual_reference", form.errors)
+        self.assertIn("manual_payment_received", form.errors)
+
+    def test_buy_goods_accepts_reference_when_payment_is_confirmed(self):
+        form = SaleCheckoutForm(data={
+            "payment_method": Sale.PaymentMethod.BUYGOODS,
+            "manual_reference": " qab12cde34 ",
+            "manual_payment_received": "on",
+        })
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["manual_reference"], "QAB12CDE34")
+
+    def test_pochi_requires_manual_receipt_confirmation(self):
+        form = SaleCheckoutForm(data={
+            "payment_method": Sale.PaymentMethod.POCHI,
+            "manual_reference": "QAB12CDE34",
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn("manual_payment_received", form.errors)
+
+    def test_manual_methods_remain_available_when_stk_is_not_configured(self):
+        form = SaleCheckoutForm(mpesa_enabled=False)
+        values = [value for value, label in form.fields["payment_method"].choices]
+        self.assertIn(Sale.PaymentMethod.BUYGOODS, values)
+        self.assertIn(Sale.PaymentMethod.POCHI, values)
+        self.assertNotIn(Sale.PaymentMethod.MPESA, values)
+
 
 
 class CartQuantityUpdateTests(TestCase):
