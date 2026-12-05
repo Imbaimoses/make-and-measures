@@ -1,9 +1,15 @@
+from decimal import Decimal
+
 from django.test import TestCase
+from django.utils import timezone
 from django.urls import reverse
 
 from apps.accounts.models import User
 from apps.accounts.admin import make_measures_admin_site
 from apps.catalog.models import Product, ProductVariant
+from apps.sales.models import Sale, SaleItem
+from apps.commissions.services import accrue_sale_commissions
+from apps.expenses.models import Expense
 
 
 class DashboardAccessTests(TestCase):
@@ -209,3 +215,75 @@ class DashboardAccessTests(TestCase):
         )
 
         self.assertEqual(protected_response.status_code, 302)
+
+
+
+class LiveDashboardFinanceTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            username="finance.admin",
+            password="FinanceTest!829",
+            staff_id="FIN-ADM-01",
+        )
+        self.partner = User.objects.create_user(
+            username="finance.partner",
+            password="FinanceTest!829",
+            staff_id="FIN-PART-01",
+        )
+        self.product = Product.objects.create(
+            name="Doll Shoes",
+            sku="FIN-DOLL-001",
+            category="CASUAL",
+            cost_price=Decimal("300.00"),
+            selling_price=Decimal("400.00"),
+        )
+        self.variant = ProductVariant.objects.create(
+            product=self.product,
+            size="38",
+            colour="Standard",
+            stock_quantity=2,
+        )
+        sale = Sale.objects.create(
+            seller=self.partner,
+            payment_method=Sale.PaymentMethod.CASH,
+            status=Sale.Status.COMPLETE,
+            total_amount=Decimal("400.00"),
+        )
+        item = SaleItem.objects.create(
+            sale=sale,
+            variant=self.variant,
+            product_name="Doll Shoes",
+            product_sku="FIN-DOLL-001",
+            size="38",
+            colour="Standard",
+            quantity=1,
+            unit_price=Decimal("400.00"),
+            cost_price_snapshot=Decimal("300.00"),
+            commission_rate_snapshot=Decimal("20.00"),
+        )
+        accrue_sale_commissions(sale.pk)
+        Expense.objects.create(
+            category=Expense.Category.TRANSPORT,
+            description="Delivery transport",
+            amount=Decimal("30.00"),
+            expense_date=timezone.localdate(),
+            recorded_by=self.admin,
+        )
+
+    def test_admin_dashboard_calculates_revenue_commission_expenses_and_net_profit(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("admin_dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["revenue_today"], Decimal("400.00"))
+        self.assertEqual(response.context["gross_profit_today"], Decimal("100.00"))
+        self.assertEqual(response.context["commission_today"], Decimal("20.00"))
+        self.assertEqual(response.context["expense_today"], Decimal("30.00"))
+        self.assertEqual(response.context["net_profit_today"], Decimal("50.00"))
+
+    def test_partner_dashboard_shows_only_their_sales_and_earned_commission(self):
+        self.client.force_login(self.partner)
+        response = self.client.get(reverse("agent_dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["revenue_today"], Decimal("400.00"))
+        self.assertEqual(response.context["commission_today"], Decimal("20.00"))
+        self.assertNotContains(response, "Delivery transport")
