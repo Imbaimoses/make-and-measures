@@ -80,17 +80,10 @@ class DashboardAccessTests(TestCase):
     def test_admin_sales_card_contains_analytics_and_other_coming_soon_cards_remain(self):
         self.client.force_login(self.admin_user)
         response = self.client.get(reverse("admin_dashboard"))
-        self.assertContains(response, "SALES PERFORMANCE")
-        self.assertContains(response, "Business sales summary")
-        self.assertContains(response, "Immediate profit")
-        self.assertContains(response, "Partner profit (20%)")
-        self.assertContains(response, "Operating expenses")
-        self.assertContains(response, "Final business profit")
-        self.assertContains(response, "Today")
-        self.assertContains(response, "This week")
-        self.assertContains(response, "This month")
-        self.assertContains(response, "Best-selling shoes")
-        self.assertContains(response, "Low-stock alerts")
+        self.assertNotContains(response, "Business sales summary")
+        self.assertNotContains(response, "Partner profit (20%)")
+        self.assertContains(response, "Business Summary")
+        self.assertContains(response, "Recently added shoes")
         self.assertContains(response, "Inventory")
         self.assertContains(response, "Soon")
         self.assertContains(response, "Products")
@@ -99,16 +92,49 @@ class DashboardAccessTests(TestCase):
         self.client.force_login(self.agent_user)
         response = self.client.get(reverse("agent_dashboard"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "MY BUSINESS SUMMARY")
-        self.assertContains(response, "My profit today")
-        self.assertContains(response, "My profit this week")
-        self.assertContains(response, "My profit this month")
-        self.assertContains(response, "MY TOTAL PROFIT")
+        self.assertNotContains(response, "MY BUSINESS SUMMARY")
+        self.assertNotContains(response, "My profit today")
+        self.assertContains(response, "Business Summary")
         self.assertNotContains(response, "20%")
         self.assertNotContains(response, "Operating expenses")
         self.assertNotContains(response, "Final business profit")
         self.assertNotContains(response, "Commission")
         self.assertNotContains(response, "Delivery transport")
+
+
+    def test_admin_business_summary_has_full_financial_analysis(self):
+        self.client.force_login(self.admin_user)
+        response = self.client.get(reverse("business_summary_admin"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Business Summary")
+        self.assertContains(response, "Partner profit (20%)")
+        self.assertContains(response, "Operating expenses")
+        self.assertContains(response, "Final business profit")
+        self.assertContains(response, "Best-selling shoes")
+        self.assertContains(response, "Low-stock alerts")
+
+    def test_partner_business_summary_hides_confidential_business_financials(self):
+        self.client.force_login(self.agent_user)
+        response = self.client.get(reverse("business_summary_partner"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "My Business Summary")
+        self.assertContains(response, "My profit today")
+        self.assertContains(response, "My total profit")
+        self.assertNotContains(response, "20%")
+        self.assertNotContains(response, "Operating expenses")
+        self.assertNotContains(response, "Final business profit")
+        self.assertNotContains(response, "Slow-moving products")
+        self.assertNotContains(response, "Low-stock alerts")
+
+    def test_partner_cannot_open_admin_business_summary(self):
+        self.client.force_login(self.agent_user)
+        response = self.client.get(reverse("business_summary_admin"))
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_cannot_open_partner_business_summary(self):
+        self.client.force_login(self.admin_user)
+        response = self.client.get(reverse("business_summary_partner"))
+        self.assertEqual(response.status_code, 403)
 
     def test_anonymous_user_cannot_open_admin_dashboard(self):
         response = self.client.get(reverse("admin_dashboard"))
@@ -306,7 +332,7 @@ class LiveDashboardFinanceTests(TestCase):
 
     def test_admin_dashboard_calculates_revenue_commission_expenses_and_net_profit(self):
         self.client.force_login(self.admin)
-        response = self.client.get(reverse("admin_dashboard"))
+        response = self.client.get(reverse("business_summary_admin"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["revenue_today"], Decimal("400.00"))
         self.assertEqual(response.context["gross_profit_today"], Decimal("100.00"))
@@ -317,7 +343,7 @@ class LiveDashboardFinanceTests(TestCase):
 
     def test_partner_dashboard_shows_only_their_sales_and_earned_commission(self):
         self.client.force_login(self.partner)
-        response = self.client.get(reverse("agent_dashboard"))
+        response = self.client.get(reverse("business_summary_partner"))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["revenue_today"], Decimal("400.00"))
         self.assertEqual(response.context["commission_today"], Decimal("20.00"))
