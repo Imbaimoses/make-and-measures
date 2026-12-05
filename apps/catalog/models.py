@@ -85,6 +85,25 @@ class Product(models.Model):
     def profit_margin_amount(self):
         return self.selling_price - self.cost_price
 
+    @property
+    def size_stock_summary(self):
+        """Combine stock by size so one shoe card never repeats a size."""
+        totals = {}
+        for variant in self.variants.all():
+            if variant.is_active:
+                totals[variant.size] = totals.get(variant.size, 0) + variant.stock_quantity
+
+        def size_sort_key(size):
+            try:
+                return (0, Decimal(size))
+            except Exception:
+                return (1, size.casefold())
+
+        return [
+            {"size": size, "quantity": totals[size]}
+            for size in sorted(totals, key=size_sort_key)
+        ]
+
 
 class ProductVariant(models.Model):
 
