@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261121-dashboard-home-cta-2">
     {% block extra_css %}{% endblock %}
 </head>
-<body class="app-body {% if request.resolver_match.url_name == 'admin_dashboard' or request.resolver_match.url_name == 'agent_dashboard' %}dashboard-home{% endif %}">
+<body class="app-body dark-workspace {% if request.resolver_match.url_name == 'admin_dashboard' or request.resolver_match.url_name == 'agent_dashboard' %}dashboard-home{% endif %}">
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 <div class="app-shell">
     <aside class="sidebar" id="sidebar">
