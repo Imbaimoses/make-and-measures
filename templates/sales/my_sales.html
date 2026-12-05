@@ -6,8 +6,8 @@
 {% block content %}
 <div class="catalogue-screen sales-screen">
     <section class="sales-hero">
-        <div><span class="eyebrow">PARTNER SALES DESK</span><h1>My Sales</h1><p>Build a sale, confirm how the customer paid, and the available stock updates when you record it.</p></div>
-        <a class="sales-hero-link" href="{% url 'partner_catalogue' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg>Browse shoes</a>
+        <div><span class="eyebrow">PARTNER SALES DESK</span><h1>My Sales</h1><p>Review your cart, confirm the customer's payment, and stock updates when the sale is recorded.</p></div>
+        <a class="sales-hero-link" href="{% url 'partner_catalogue' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg>Shoe Collection</a>
     </section>
 
     <div class="sales-workspace-grid">
@@ -28,7 +28,7 @@
                     {% endfor %}
                 </div>
 
-                <div class="sales-total-row"><span>Total to collect</span><strong>{{ cart_total|floatformat:2 }}</strong></div>
+                <div class="sales-total-row"><span>Cart total</span><strong>{{ cart_total|floatformat:2 }}</strong></div>
                 <form method="post" action="{% url 'sales_complete' %}" class="sales-payment-form">
                     {% csrf_token %}
                     {% if checkout_form.non_field_errors %}<div class="sales-warning" role="alert">{{ checkout_form.non_field_errors }}</div>{% endif %}
