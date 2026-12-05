@@ -11,58 +11,7 @@
         <article class="stat-card"><div class="stat-card-top"><span>ACTIVE TEAM MEMBERS</span><span class="stat-icon" aria-hidden="true">&#9675;</span></div><div class="stat-value">{{ active_agents_count }}</div><p>Currently active team members</p></article>
         <article class="stat-card"><div class="stat-card-top"><span>TEAM ACCOUNTS</span><span class="stat-icon" aria-hidden="true">&#9776;</span></div><div class="stat-value">{{ staff_accounts_count }}</div><p>Active staff accounts</p></article>
         <article class="stat-card"><div class="stat-card-top"><span>PRODUCT CATALOGUE</span><span class="stat-icon" aria-hidden="true">&#9638;</span></div><div class="stat-value">{{ catalogue_products_count }}</div><p>Active shoes in your catalogue.</p></article>
-        <article class="stat-card sales-insights-card" id="sales-coming-soon-card">
-            <div class="stat-card-top"><span>SALES PERFORMANCE</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div>
-            <div class="sales-insights-heading"><div><h2>Business sales summary</h2><p>Completed sales, partner share and business costs.</p></div><span class="live-indicator"><i></i> LIVE SUMMARY</span></div>
-            <div class="summary-period-grid">
-                <section class="summary-period-card">
-                    <h3>Today</h3>
-                    <div class="summary-metric-row"><span>Sales revenue</span><strong>KSh {{ revenue_today|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row"><span>Immediate profit</span><strong>KSh {{ gross_profit_today|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ partner_profit_today|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row"><span>Operating expenses</span><strong>KSh {{ expense_today|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row summary-final-profit"><span>Final business profit</span><strong>KSh {{ net_profit_today|floatformat:2 }}</strong></div>
-                </section>
-                <section class="summary-period-card">
-                    <h3>This week</h3>
-                    <div class="summary-metric-row"><span>Sales revenue</span><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row"><span>Immediate profit</span><strong>KSh {{ gross_profit_week|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ partner_profit_week|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row"><span>Operating expenses</span><strong>KSh {{ expense_week|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row summary-final-profit"><span>Final business profit</span><strong>KSh {{ net_profit_week|floatformat:2 }}</strong></div>
-                </section>
-                <section class="summary-period-card">
-                    <h3>This month</h3>
-                    <div class="summary-metric-row"><span>Sales revenue</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row"><span>Immediate profit</span><strong>KSh {{ gross_profit_month|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ partner_profit_month|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row"><span>Operating expenses</span><strong>KSh {{ expense_month|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row summary-final-profit"><span>Final business profit</span><strong>KSh {{ net_profit_month|floatformat:2 }}</strong></div>
-                </section>
-            </div>
-            <div class="sales-insights-lower">
-                <div class="sales-insights-chart">
-                    <div class="performance-panel-heading"><div><h3>Daily sales trend</h3><p>Business revenue over the last seven days</p></div></div>
-                    <div class="sales-bars">{% for point in sales_trend %}<div class="sales-bar-column"><strong>KSh {{ point.amount|floatformat:0 }}</strong><div class="sales-bar-track"><i style="height:{{ point.bar_width }}%"></i></div><span>{{ point.date|date:"D" }}</span></div>{% endfor %}</div>
-                    <div class="best-day-line"><span>Highest sales day</span><strong>{{ best_sales_day.date|date:"D, d M" }} · KSh {{ best_sales_day.amount|floatformat:2 }}</strong></div>
-                    <div class="summary-comparisons">
-                        <div class="comparison-row"><div><span>Week-on-week sales</span><small>Previous week: KSh {{ revenue_previous_week|floatformat:2 }}</small></div><strong>{% if week_growth_percent != None %}{{ week_growth_percent }}%{% else %}—{% endif %}</strong></div>
-                        <div class="comparison-row"><div><span>Month-on-month sales</span><small>Previous month: KSh {{ revenue_previous_month|floatformat:2 }}</small></div><strong>{% if month_growth_percent != None %}{{ month_growth_percent }}%{% else %}—{% endif %}</strong></div>
-                    </div>
-                </div>
-                <div class="sales-insights-periods">
-                    <h3>Sales details</h3>
-                    <div class="comparison-row"><div><span>Pairs sold today</span><small>{{ pairs_week }} pairs sold this week</small></div><strong>{{ pairs_today }}</strong></div>
-                    <div class="comparison-row"><div><span>Pairs sold this month</span><small>Completed sales only</small></div><strong>{{ pairs_month }}</strong></div>
-                    <div class="insight-list"><h3>Best-selling shoes</h3>{% for product in best_selling_products %}<div class="insight-line"><span>{{ product.name }} <small>{{ product.units }} pairs</small></span><strong>KSh {{ product.revenue|floatformat:2 }}</strong></div>{% empty %}<p class="insight-empty">Completed sales will populate this list.</p>{% endfor %}</div>
-                    <div class="insight-list"><h3>Top shoe sizes</h3>{% for size, units in top_sizes %}<div class="insight-line"><span>Size {{ size }}</span><strong>{{ units }} pairs</strong></div>{% empty %}<p class="insight-empty">No size sales recorded yet.</p>{% endfor %}</div>
-                    <div class="insight-list"><h3>Slow-moving products</h3>{% for product in slow_moving_products %}<div class="insight-line"><span>{{ product }}</span><small>No completed sale in 30 days</small></div>{% empty %}<p class="insight-empty">No slow-moving products identified.</p>{% endfor %}</div>
-                    <div class="insight-list"><h3>Low-stock alerts</h3>{% for variant in low_stock_variants %}<div class="insight-line"><span>{{ variant.product.name }} · Size {{ variant.size }}</span><strong>{{ variant.stock_quantity }} left</strong></div>{% empty %}<p class="insight-empty">No low-stock variants identified.</p>{% endfor %}</div>
-                    <p class="stock-ageing-note">{{ stock_ageing_note }}</p>
-                    <a class="panel-action" href="{% url 'admin_sales' %}">Open sales workspace →</a>
-                </div>
-            </div>
-        </article>
+        
     </section>
     <section class="dashboard-panels">
         <article class="content-panel dashboard-products-panel">
