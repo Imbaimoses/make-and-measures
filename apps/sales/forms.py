@@ -20,9 +20,23 @@ class SaleCheckoutForm(forms.Form):
             "placeholder": "e.g. 0712 345 678",
         }),
     )
+    manual_reference = forms.CharField(
+        label="M-Pesa transaction code",
+        required=False,
+        max_length=40,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "autocomplete": "off",
+            "placeholder": "e.g. QAB12CDE34",
+        }),
+    )
     cash_received = forms.BooleanField(
         required=False,
         label="I confirm the cash has been received",
+    )
+    manual_payment_received = forms.BooleanField(
+        required=False,
+        label="I have checked and confirmed that the payment was received.",
     )
     mpesa_consent = forms.BooleanField(
         required=False,
@@ -33,7 +47,9 @@ class SaleCheckoutForm(forms.Form):
         super().__init__(*args, **kwargs)
         if not mpesa_enabled:
             self.fields["payment_method"].choices = [
-                (Sale.PaymentMethod.CASH, Sale.PaymentMethod.CASH.label),
+                (value, label)
+                for value, label in Sale.PaymentMethod.choices
+                if value != Sale.PaymentMethod.MPESA
             ]
 
     def clean_customer_phone(self):
@@ -47,23 +63,32 @@ class SaleCheckoutForm(forms.Form):
             raise forms.ValidationError("Enter a valid Kenyan mobile number, for example 0712 345 678.")
         return digits
 
+    def clean_manual_reference(self):
+        return self.cleaned_data.get("manual_reference", "").strip().upper()
+
     def clean(self):
         cleaned = super().clean()
         method = cleaned.get("payment_method")
+
         if method == Sale.PaymentMethod.CASH:
             if not cleaned.get("cash_received"):
+                self.add_error("cash_received", "Confirm that cash has been received before recording the sale.")
+            cleaned["customer_phone"] = ""
+            cleaned["manual_reference"] = ""
+        elif method in {Sale.PaymentMethod.BUYGOODS, Sale.PaymentMethod.POCHI}:
+            if not cleaned.get("manual_reference"):
+                self.add_error("manual_reference", "Enter the M-Pesa transaction code.")
+            if not cleaned.get("manual_payment_received"):
                 self.add_error(
-                    "cash_received",
-                    "Confirm that cash has been received before recording the sale.",
+                    "manual_payment_received",
+                    "Confirm that you have checked and received this payment before recording the sale.",
                 )
             cleaned["customer_phone"] = ""
         elif method == Sale.PaymentMethod.MPESA:
             if not cleaned.get("customer_phone"):
                 self.add_error("customer_phone", "Enter the customer's Kenyan phone number.")
             if not cleaned.get("mpesa_consent"):
-                self.add_error(
-                    "mpesa_consent",
-                    "Confirm the customer agrees to receive the payment prompt.",
-                )
+                self.add_error("mpesa_consent", "Confirm the customer agrees to receive the payment prompt.")
+            cleaned["manual_reference"] = ""
 
         return cleaned
