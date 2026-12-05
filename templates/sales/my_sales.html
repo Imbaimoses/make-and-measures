@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}My Sales{% endblock %}
 {% block workspace_heading %}My Sales{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=20261121-sales-checkout-1">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=20261206-manual-payment-1">{% endblock %}
 {% block content %}
 <div class="catalogue-screen sales-screen">
     <section class="sales-hero">
@@ -35,6 +35,38 @@
                     <fieldset><legend>How did the customer pay?</legend><div class="payment-method-options">
                         {% for radio in checkout_form.payment_method %}<label class="payment-method-choice">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
                     </div>{% for error in checkout_form.payment_method.errors %}<small class="sales-field-error">{{ error }}</small>{% endfor %}</fieldset>
+                    <div class="manual-payment-fields" data-manual-payment-field hidden>
+                        <div class="manual-payment-instructions" data-buygoods-details hidden>
+                            <strong>M-Pesa Buy Goods / Lipa na Bonga</strong>
+                            <span class="manual-payment-number">Till: {{ business_settings.buy_goods_till_number }}</span>
+                            <p>Ask the customer to pay to this till, then enter the transaction code below.</p>
+                            {% if business_settings.payment_qr_sticker %}
+                                {% if payment_sticker_is_pdf %}
+                                    <object class="payment-sticker-preview" data="{{ business_settings.payment_qr_sticker.url }}" type="application/pdf" aria-label="Lipa na Bonga payment sticker">
+                                        <a href="{{ business_settings.payment_qr_sticker.url }}" target="_blank" rel="noopener">Open payment sticker</a>
+                                    </object>
+                                {% else %}
+                                    <img class="payment-sticker-preview" src="{{ business_settings.payment_qr_sticker.url }}" alt="Lipa na Bonga payment sticker">
+                                {% endif %}
+                            {% else %}
+                                <p class="sales-help-text">The administrator can upload the official payment sticker in Business Settings.</p>
+                            {% endif %}
+                        </div>
+                        <div class="manual-payment-instructions" data-pochi-details hidden>
+                            <strong>Pochi La Biashara</strong>
+                            <span class="manual-payment-number">{{ business_settings.pochi_phone_number }}</span>
+                            <p>Ask the customer to send the payment to this Pochi number.</p>
+                        </div>
+                        <div class="mpesa-reference-field">
+                            <label for="{{ checkout_form.manual_reference.id_for_label }}">{{ checkout_form.manual_reference.label }}</label>
+                            {{ checkout_form.manual_reference }}
+                            {% for error in checkout_form.manual_reference.errors %}<small class="sales-field-error">{{ error }}</small>{% endfor %}
+                        </div>
+                        <label class="payment-confirmation" data-manual-confirmation>
+                            {{ checkout_form.manual_payment_received }}<span>{{ checkout_form.manual_payment_received.label }}</span>
+                        </label>
+                        {% for error in checkout_form.manual_payment_received.errors %}<small class="sales-field-error">{{ error }}</small>{% endfor %}
+                    </div>
                     {% if mpesa_configured %}
                     <div class="mpesa-payment-fields" data-mpesa-field hidden>
                         <div class="mpesa-reference-field"><label for="{{ checkout_form.customer_phone.id_for_label }}">{{ checkout_form.customer_phone.label }}</label>{{ checkout_form.customer_phone }}{% for error in checkout_form.customer_phone.errors %}<small class="sales-field-error">{{ error }}</small>{% endfor %}<small class="sales-help-text">The customer receives a payment prompt on this phone.</small></div>
@@ -42,8 +74,8 @@
                     </div>
                     {% else %}<p class="sales-setup-note">M-Pesa is not connected yet. An administrator must finish Daraja setup before this option appears.</p>{% endif %}
                     <label class="payment-confirmation" data-cash-confirmation>{{ checkout_form.cash_received }}<span>I confirm the customer has paid the full amount in cash.</span></label>{% for error in checkout_form.cash_received.errors %}<small class="sales-field-error">{{ error }}</small>{% endfor %}
-                    <p class="sales-payment-note">For M-Pesa, the sale completes only after Safaricom confirms the payment. Stock is reserved while the prompt is pending.</p>
-                    <button class="sales-complete-button" type="submit" {% if cart_has_unavailable_items %}disabled{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span data-cash-submit>Record cash sale and update stock</span><span data-mpesa-submit hidden>Send M-Pesa prompt</span></button>
+                    <p class="sales-payment-note">For Buy Goods and Pochi, enter the transaction code and confirm receipt only after checking the payment. For STK Push, the sale waits for Safaricom confirmation.</p>
+                    <button class="sales-complete-button" type="submit" {% if cart_has_unavailable_items %}disabled{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span data-cash-submit>Record cash sale and update stock</span><span data-manual-submit hidden>Confirm payment and record sale</span><span data-mpesa-submit hidden>Send M-Pesa prompt</span></button>
                 </form>
             {% else %}
                 <div class="sales-cart-empty"><span class="sales-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3"/></svg></span><h3>Your cart is empty</h3><p>Browse the Shoe Collection and add the sizes and quantities you need.</p><a class="sales-hero-link" href="{% url 'partner_catalogue' %}">Find shoes</a></div>
