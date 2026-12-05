@@ -1,4 +1,4 @@
-﻿from django import forms
+from django import forms
 from django.forms import inlineformset_factory
 
 from .models import Product, ProductVariant
@@ -7,34 +7,28 @@ from .models import Product, ProductVariant
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
+        # Keep the everyday upload focused. Description and existing metadata
+        # remain in the database and are not overwritten during edits.
         fields = [
             "name",
             "sku",
             "category",
-            "description",
             "image",
             "cost_price",
             "selling_price",
             "previous_price",
         ]
-
         widgets = {
             "name": forms.TextInput(attrs={
                 "class": "form-control",
-                "placeholder": "e.g. Men's Classic Leather Shoe",
+                "placeholder": "e.g. Official Leather Shoe",
+                "autofocus": True,
             }),
             "sku": forms.TextInput(attrs={
                 "class": "form-control",
-                "placeholder": "Enter product SKU",
+                "placeholder": "e.g. OFL-001",
             }),
-            "category": forms.Select(attrs={
-                "class": "form-control",
-            }),
-            "description": forms.Textarea(attrs={
-                "class": "form-control",
-                "rows": 4,
-                "placeholder": "Describe the shoe...",
-            }),
+            "category": forms.Select(attrs={"class": "form-control"}),
             "image": forms.ClearableFileInput(attrs={
                 "class": "form-control",
                 "accept": "image/*",
@@ -49,22 +43,20 @@ class ProductForm(forms.ModelForm):
                 "class": "form-control",
                 "step": "0.01",
                 "min": "0",
-                "placeholder": "Customer selling price",
+                "placeholder": "Customer price per pair",
             }),
             "previous_price": forms.NumberInput(attrs={
                 "class": "form-control",
                 "step": "0.01",
                 "min": "0",
-                "placeholder": "Optional previous price",
+                "placeholder": "Optional",
             }),
         }
 
     def clean(self):
         cleaned_data = super().clean()
-
         selling_price = cleaned_data.get("selling_price")
         previous_price = cleaned_data.get("previous_price")
-
         if (
             selling_price is not None
             and previous_price is not None
@@ -74,13 +66,12 @@ class ProductForm(forms.ModelForm):
                 "previous_price",
                 "Previous price must be higher than the current selling price.",
             )
-
         return cleaned_data
 
 
 class ProductVariantForm(forms.ModelForm):
-    # Colour and per-variant codes remain in the database for existing records,
-    # but the everyday shoe upload flow only asks for size and quantity.
+    # Colour and variant SKU remain supported for older records and sales.
+    # New stock entries use a simple size + quantity row.
     colour = forms.CharField(
         required=False,
         initial="Standard",
@@ -97,23 +88,18 @@ class ProductVariantForm(forms.ModelForm):
 
     class Meta:
         model = ProductVariant
-        fields = [
-            "size",
-            "colour",
-            "variant_sku",
-            "stock_quantity",
-        ]
-
+        fields = ["size", "colour", "variant_sku", "stock_quantity"]
         widgets = {
             "size": forms.TextInput(attrs={
                 "class": "form-control",
                 "placeholder": "e.g. 42",
+                "inputmode": "numeric",
             }),
             "stock_quantity": forms.NumberInput(attrs={
                 "class": "form-control",
                 "min": "0",
                 "step": "1",
-                "placeholder": "Available pairs",
+                "placeholder": "Pairs",
             }),
         }
 
@@ -124,4 +110,6 @@ ProductVariantFormSet = inlineformset_factory(
     form=ProductVariantForm,
     extra=1,
     can_delete=True,
+    min_num=1,
+    validate_min=True,
 )
