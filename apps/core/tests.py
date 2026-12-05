@@ -60,7 +60,7 @@ class DashboardAccessTests(TestCase):
         response = self.client.get(reverse("admin_dashboard"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Administrator Dashboard")
+        self.assertContains(response, "BUSINESS OVERVIEW")
 
     def test_agent_can_open_agent_dashboard(self):
         self.client.force_login(self.agent_user)
@@ -68,7 +68,7 @@ class DashboardAccessTests(TestCase):
         response = self.client.get(reverse("agent_dashboard"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Agent Dashboard")
+        self.assertContains(response, "YOUR PERFORMANCE")
 
     def test_anonymous_user_cannot_open_admin_dashboard(self):
         response = self.client.get(reverse("admin_dashboard"))
