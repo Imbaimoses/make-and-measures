@@ -84,7 +84,8 @@ class DashboardAccessTests(TestCase):
         self.assertContains(response, "Business sales overview")
         self.assertContains(response, "Best-selling shoes")
         self.assertContains(response, "Low-stock alerts")
-        self.assertContains(response, "Coming soon")
+        self.assertContains(response, "Inventory")
+        self.assertContains(response, "Soon")
         self.assertContains(response, "Products")
 
     def test_partner_sales_and_profit_cards_remain_coming_soon(self):
