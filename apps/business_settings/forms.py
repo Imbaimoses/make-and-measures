@@ -34,6 +34,15 @@ class BusinessSettingForm(forms.ModelForm):
             "date_format": forms.Select(attrs={"class": "form-control"}),
         }
 
+    def clean_payment_qr_sticker(self):
+        uploaded = self.cleaned_data.get("payment_qr_sticker")
+        if not uploaded:
+            return uploaded
+        allowed_extensions = (".pdf", ".png", ".jpg", ".jpeg", ".webp")
+        if not uploaded.name.lower().endswith(allowed_extensions):
+            raise forms.ValidationError("Upload the payment sticker as a PDF, PNG, JPG, or WEBP file.")
+        return uploaded
+
     def clean_timezone(self):
         timezone = self.cleaned_data["timezone"].strip()
         try:
