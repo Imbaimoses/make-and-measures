@@ -5,6 +5,7 @@ on:
     branches:
       - feature/catalog-cart-improvements
       - feature/simple-shoe-stock-ui
+      - feature/dark-performance-analytics
   pull_request:
     branches:
       - deployment-make-measures-20261129
@@ -33,6 +34,11 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: config.settings.dev
         run: python manage.py check
+
+      - name: Check migration consistency
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.dev
+        run: python manage.py makemigrations --check --dry-run
 
       - name: Run automated tests
         env:
