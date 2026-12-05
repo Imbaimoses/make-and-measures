@@ -6,6 +6,8 @@ from .views import (
     logout_view,
     admin_dashboard,
     agent_dashboard,
+    admin_business_summary,
+    agent_business_summary,
     access_denied,
     agent_list,
     agent_create,
@@ -22,6 +24,8 @@ urlpatterns = [
 
     path("dashboard/admin/", admin_dashboard, name="admin_dashboard"),
     path("dashboard/agent/", agent_dashboard, name="agent_dashboard"),
+    path("dashboard/admin/business-summary/", admin_business_summary, name="business_summary_admin"),
+    path("dashboard/agent/business-summary/", agent_business_summary, name="business_summary_partner"),
 
     path("dashboard/admin/agents/", agent_list, name="agent_list"),
     path("dashboard/admin/agents/create/", agent_create, name="agent_create"),
