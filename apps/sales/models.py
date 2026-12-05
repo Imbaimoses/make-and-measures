@@ -73,6 +73,13 @@ class SaleItem(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(Decimal("0.00"))],
     )
+    # Immutable financial values captured when the sale is recorded.
+    cost_price_snapshot = models.DecimalField(
+        max_digits=12, decimal_places=2, default=Decimal("0.00")
+    )
+    commission_rate_snapshot = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal("20.00")
+    )
 
     class Meta:
         ordering = ["id"]
@@ -85,11 +92,23 @@ class SaleItem(models.Model):
                 condition=Q(unit_price__gte=0),
                 name="sale_item_unit_price_nonnegative",
             ),
+            models.CheckConstraint(
+                condition=Q(cost_price_snapshot__gte=0),
+                name="sale_item_cost_snapshot_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=Q(commission_rate_snapshot__gte=0) & Q(commission_rate_snapshot__lte=100),
+                name="sale_item_commission_rate_valid",
+            ),
         ]
 
     @property
     def line_total(self):
         return self.unit_price * self.quantity
+
+    @property
+    def gross_profit(self):
+        return (self.unit_price - self.cost_price_snapshot) * self.quantity
 
     def __str__(self):
         return f"{self.product_name} x {self.quantity}"

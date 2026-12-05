@@ -1,9 +1,15 @@
+from decimal import Decimal
+
 from django.test import TestCase
+from django.utils import timezone
 from django.urls import reverse
 
 from apps.accounts.models import User
 from apps.accounts.admin import make_measures_admin_site
 from apps.catalog.models import Product, ProductVariant
+from apps.sales.models import Sale, SaleItem
+from apps.commissions.services import accrue_sale_commissions
+from apps.expenses.models import Expense
 
 
 class DashboardAccessTests(TestCase):
@@ -60,7 +66,7 @@ class DashboardAccessTests(TestCase):
         response = self.client.get(reverse("admin_dashboard"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Administrator Dashboard")
+        self.assertContains(response, "BUSINESS OVERVIEW")
 
     def test_agent_can_open_agent_dashboard(self):
         self.client.force_login(self.agent_user)
@@ -68,7 +74,26 @@ class DashboardAccessTests(TestCase):
         response = self.client.get(reverse("agent_dashboard"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Agent Dashboard")
+        self.assertContains(response, "YOUR WORKSPACE")
+
+
+    def test_admin_sales_card_contains_analytics_and_other_coming_soon_cards_remain(self):
+        self.client.force_login(self.admin_user)
+        response = self.client.get(reverse("admin_dashboard"))
+        self.assertContains(response, "SALES PERFORMANCE")
+        self.assertContains(response, "Business sales overview")
+        self.assertContains(response, "Best-selling shoes")
+        self.assertContains(response, "Low-stock alerts")
+        self.assertContains(response, "Inventory")
+        self.assertContains(response, "Soon")
+        self.assertContains(response, "Products")
+
+    def test_partner_sales_and_profit_cards_remain_coming_soon(self):
+        self.client.force_login(self.agent_user)
+        response = self.client.get(reverse("agent_dashboard"))
+        self.assertContains(response, "MY SALES")
+        self.assertContains(response, "MY PROFIT TODAY")
+        self.assertContains(response, "Coming soon")
 
     def test_anonymous_user_cannot_open_admin_dashboard(self):
         response = self.client.get(reverse("admin_dashboard"))
@@ -154,7 +179,7 @@ class DashboardAccessTests(TestCase):
         self.assertContains(response, "Dashboard Test Shoe")
         self.assertContains(response, "1200.00")
         self.assertContains(response, "2500.00")
-        self.assertContains(response, "3 in stock")
+        self.assertContains(response, "3 pairs")
 
     def test_partner_dashboard_displays_only_active_in_stock_shoes_and_hides_cost(self):
         available = Product.objects.create(
@@ -209,3 +234,75 @@ class DashboardAccessTests(TestCase):
         )
 
         self.assertEqual(protected_response.status_code, 302)
+
+
+
+class LiveDashboardFinanceTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            username="finance.admin",
+            password="FinanceTest!829",
+            staff_id="FIN-ADM-01",
+        )
+        self.partner = User.objects.create_user(
+            username="finance.partner",
+            password="FinanceTest!829",
+            staff_id="FIN-PART-01",
+        )
+        self.product = Product.objects.create(
+            name="Doll Shoes",
+            sku="FIN-DOLL-001",
+            category="CASUAL",
+            cost_price=Decimal("300.00"),
+            selling_price=Decimal("400.00"),
+        )
+        self.variant = ProductVariant.objects.create(
+            product=self.product,
+            size="38",
+            colour="Standard",
+            stock_quantity=2,
+        )
+        sale = Sale.objects.create(
+            seller=self.partner,
+            payment_method=Sale.PaymentMethod.CASH,
+            status=Sale.Status.COMPLETE,
+            total_amount=Decimal("400.00"),
+        )
+        item = SaleItem.objects.create(
+            sale=sale,
+            variant=self.variant,
+            product_name="Doll Shoes",
+            product_sku="FIN-DOLL-001",
+            size="38",
+            colour="Standard",
+            quantity=1,
+            unit_price=Decimal("400.00"),
+            cost_price_snapshot=Decimal("300.00"),
+            commission_rate_snapshot=Decimal("20.00"),
+        )
+        accrue_sale_commissions(sale.pk)
+        Expense.objects.create(
+            category=Expense.Category.TRANSPORT,
+            description="Delivery transport",
+            amount=Decimal("30.00"),
+            expense_date=timezone.localdate(),
+            recorded_by=self.admin,
+        )
+
+    def test_admin_dashboard_calculates_revenue_commission_expenses_and_net_profit(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("admin_dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["revenue_today"], Decimal("400.00"))
+        self.assertEqual(response.context["gross_profit_today"], Decimal("100.00"))
+        self.assertEqual(response.context["commission_today"], Decimal("20.00"))
+        self.assertEqual(response.context["expense_today"], Decimal("30.00"))
+        self.assertEqual(response.context["net_profit_today"], Decimal("50.00"))
+
+    def test_partner_dashboard_shows_only_their_sales_and_earned_commission(self):
+        self.client.force_login(self.partner)
+        response = self.client.get(reverse("agent_dashboard"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["revenue_today"], Decimal("400.00"))
+        self.assertEqual(response.context["commission_today"], Decimal("20.00"))
+        self.assertNotContains(response, "Delivery transport")

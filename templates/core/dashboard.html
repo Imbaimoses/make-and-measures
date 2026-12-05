@@ -1,5 +1,6 @@
 {% extends "core/workspace_base.html" %}
-
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/shoe-display.css' %}?v=1"><link rel="stylesheet" href="{% static 'css/dashboard-performance.css' %}?v=2">{% endblock %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 {% if user.role == "ADMIN" or user.is_superuser %}
@@ -10,7 +11,38 @@
         <article class="stat-card"><div class="stat-card-top"><span>ACTIVE TEAM MEMBERS</span><span class="stat-icon" aria-hidden="true">&#9675;</span></div><div class="stat-value">{{ active_agents_count }}</div><p>Currently active team members</p></article>
         <article class="stat-card"><div class="stat-card-top"><span>TEAM ACCOUNTS</span><span class="stat-icon" aria-hidden="true">&#9776;</span></div><div class="stat-value">{{ staff_accounts_count }}</div><p>Active staff accounts</p></article>
         <article class="stat-card"><div class="stat-card-top"><span>PRODUCT CATALOGUE</span><span class="stat-icon" aria-hidden="true">&#9638;</span></div><div class="stat-value">{{ catalogue_products_count }}</div><p>Active shoes in your catalogue.</p></article>
-        <article class="stat-card"><div class="stat-card-top"><span>SALES</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div><div class="stat-value status-text">Coming soon</div><p>Sales recording is not part of this phase.</p></article>
+        <article class="stat-card sales-insights-card" id="sales-coming-soon-card">
+            <div class="stat-card-top"><span>SALES PERFORMANCE</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div>
+            <div class="sales-insights-heading"><div><h2>Business sales overview</h2><p>Live figures from completed sales only.</p></div><span class="live-indicator"><i></i> CURRENT DATA</span></div>
+            <div class="sales-insights-kpis">
+                <div><span>REVENUE TODAY</span><strong>KSh {{ revenue_today|floatformat:2 }}</strong></div>
+                <div><span>REVENUE THIS WEEK</span><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
+                <div><span>REVENUE THIS MONTH</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
+                <div><span>GROSS PROFIT THIS MONTH</span><strong>KSh {{ gross_profit_month|floatformat:2 }}</strong></div>
+                <div><span>PARTNER COMMISSION</span><strong>KSh {{ commission_month|floatformat:2 }}</strong></div>
+                <div><span>NET PROFIT THIS MONTH</span><strong>KSh {{ net_profit_month|floatformat:2 }}</strong></div>
+            </div>
+            <div class="sales-insights-lower">
+                <div class="sales-insights-chart">
+                    <div class="performance-panel-heading"><div><h3>Daily revenue</h3><p>Last seven days</p></div></div>
+                    <div class="sales-bars">{% for point in sales_trend %}<div class="sales-bar-column"><strong>KSh {{ point.amount|floatformat:0 }}</strong><div class="sales-bar-track"><i style="height:{{ point.bar_width }}%"></i></div><span>{{ point.date|date:"D" }}</span></div>{% endfor %}</div>
+                    <div class="best-day-line"><span>Highest sales day</span><strong>{{ best_sales_day.date|date:"D, d M" }} · KSh {{ best_sales_day.amount|floatformat:2 }}</strong></div>
+                </div>
+                <div class="sales-insights-periods">
+                    <h3>Period comparison</h3>
+                    <div class="comparison-row"><div><span>Week on week</span><small>Previous: KSh {{ revenue_previous_week|floatformat:2 }} · {% if week_growth_percent != None %}{{ week_growth_percent }}%{% else %}No prior comparison{% endif %}</small></div><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
+                    <div class="comparison-row"><div><span>Month on month</span><small>Previous: KSh {{ revenue_previous_month|floatformat:2 }} · {% if month_growth_percent != None %}{{ month_growth_percent }}%{% else %}No prior comparison{% endif %}</small></div><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
+                    <div class="comparison-row"><div><span>Pairs sold today</span><small>{{ pairs_week }} pairs sold this week</small></div><strong>{{ pairs_today }}</strong></div>
+                    <div class="comparison-row"><div><span>Pairs sold this month</span><small>Completed sales only</small></div><strong>{{ pairs_month }}</strong></div>
+                    <div class="insight-list"><h3>Best-selling shoes</h3>{% for product in best_selling_products %}<div class="insight-line"><span>{{ product.name }} <small>{{ product.units }} pairs</small></span><strong>KSh {{ product.revenue|floatformat:2 }}</strong></div>{% empty %}<p class="insight-empty">Completed sales will populate this list.</p>{% endfor %}</div>
+                    <div class="insight-list"><h3>Top shoe sizes</h3>{% for size, units in top_sizes %}<div class="insight-line"><span>Size {{ size }}</span><strong>{{ units }} pairs</strong></div>{% empty %}<p class="insight-empty">No size sales recorded yet.</p>{% endfor %}</div>
+                    <div class="insight-list"><h3>Slow-moving products</h3>{% for product in slow_moving_products %}<div class="insight-line"><span>{{ product }}</span><small>No completed sale in 30 days</small></div>{% empty %}<p class="insight-empty">No slow-moving products identified.</p>{% endfor %}</div>
+                    <div class="insight-list"><h3>Low-stock alerts</h3>{% for variant in low_stock_variants %}<div class="insight-line"><span>{{ variant.product.name }} · Size {{ variant.size }}</span><strong>{{ variant.stock_quantity }} left</strong></div>{% empty %}<p class="insight-empty">No low-stock variants identified.</p>{% endfor %}</div>
+                    <p class="stock-ageing-note">{{ stock_ageing_note }}</p>
+                    <a class="panel-action" href="{% url 'admin_sales' %}">Open sales workspace →</a>
+                </div>
+            </div>
+        </article>
     </section>
     <section class="dashboard-panels">
         <article class="content-panel dashboard-products-panel">

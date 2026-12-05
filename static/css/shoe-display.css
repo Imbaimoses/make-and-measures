@@ -1,0 +1,48 @@
+/* Shared Make & Measures shoe card and price treatment. */
+.mm-price-panel{
+ position:relative;isolation:isolate;display:grid;gap:5px;overflow:hidden;
+ min-height:112px;margin:16px 0 13px;padding:17px 19px;
+ border:1px solid rgba(255,221,151,.48);border-radius:16px;
+ color:#fff;background:linear-gradient(118deg,#102f29 0%,#174b3d 54%,#22634c 100%);
+ box-shadow:0 10px 23px rgba(16,57,44,.2),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.mm-price-panel:before,.mm-price-panel:after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid rgba(255,218,145,.2);border-radius:50%}
+.mm-price-panel:before{width:175px;height:175px;right:-42px;top:-92px;box-shadow:0 0 0 12px rgba(255,218,145,.055),0 0 0 25px rgba(255,218,145,.04)}
+.mm-price-panel:after{width:90px;height:90px;right:42px;bottom:-65px}
+.mm-price-kicker{color:#f6d99b;font-size:10px;font-weight:850;letter-spacing:1.35px;text-transform:uppercase}
+.mm-price-main{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}
+.mm-price-main strong{color:#fff;font-size:clamp(27px,3vw,36px);font-weight:900;line-height:1.08;letter-spacing:-1.1px;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(0,0,0,.14)}
+.mm-price-currency{color:#f5d99e;font-size:13px;font-weight:800}
+.mm-price-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;color:rgba(255,255,255,.77);font-size:10px;font-weight:650}
+.mm-price-old{color:rgba(255,255,255,.68);font-size:11px;text-decoration:line-through}
+.mm-cost-note{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin-top:3px;padding:5px 8px;border:1px solid rgba(255,255,255,.17);border-radius:7px;color:#f5dfb2;background:rgba(4,22,17,.24);font-size:10px;font-weight:700}
+.mm-size-stock{display:grid;gap:7px;margin:12px 0 4px}
+.mm-size-stock-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#344456;font-size:11px;font-weight:850}
+.mm-size-stock-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.mm-size-stock-item{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:9px 10px;border:1px solid #e8e4d9;border-radius:9px;background:linear-gradient(135deg,#fff 0%,#fffaf0 100%)}
+.mm-size-stock-item strong{color:#27384a;font-size:12px}
+.mm-size-stock-item span{color:#647184;font-size:10px;font-weight:750;white-space:nowrap}
+.mm-size-stock-item.is-empty{opacity:.65;background:#f6f6f4}
+.simple-shoe-form .shoe-upload-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 18px}
+.simple-shoe-form .shoe-upload-fields .field-wide{grid-column:1/-1}
+.simple-shoe-form .shoe-upload-fields .catalogue-field label{display:block;margin-bottom:7px;color:#344256;font-size:11px;font-weight:800}
+.simple-shoe-form .shoe-upload-fields .form-control{width:100%;min-height:43px;padding:10px 12px;border:1px solid #dce1e7;border-radius:9px;background:#fff;color:#263648;font:inherit;font-size:13px}
+.simple-shoe-form .shoe-upload-fields input[type=file]{padding:9px;background:#fffdf8}
+.simple-shoe-form .form-section-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;color:#84511d;background:#fff0cf;font-size:11px;font-weight:900}
+.simple-size-rows .variant-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;padding:13px;border:1px solid #eee5d4;border-radius:11px;background:#fffdf8}
+.simple-size-rows .variant-row .catalogue-field label{display:block;margin-bottom:6px;color:#344256;font-size:10px;font-weight:800}
+.simple-size-rows .variant-row .form-control{width:100%;min-height:42px;padding:9px 11px;border:1px solid #dce1e7;border-radius:8px;background:#fff;font:inherit;font-size:13px}
+.simple-size-rows .variant-remove{display:flex;align-items:center;gap:5px;padding-bottom:10px;color:#9b5147;font-size:10px;font-weight:750}
+.simple-size-rows .variant-remove input{accent-color:#a94d40}
+.simple-shoe-form .form-panel{padding:clamp(17px,2.4vw,25px)}
+.simple-shoe-form .add-variant-button{margin-top:12px}
+@media(max-width:640px){
+ .mm-price-panel{min-height:104px;padding:15px 16px}
+ .mm-price-main strong{font-size:29px}
+ .mm-size-stock-list{grid-template-columns:1fr 1fr}
+ .simple-shoe-form .shoe-upload-fields{grid-template-columns:1fr;gap:13px}
+ .simple-shoe-form .shoe-upload-fields .field-wide{grid-column:auto}
+ .simple-size-rows .variant-row{grid-template-columns:1fr 1fr;gap:10px}
+ .simple-size-rows .variant-remove{grid-column:1/-1;padding:0}
+}
+@media(prefers-reduced-motion:reduce){.mm-price-panel:before,.mm-price-panel:after{animation:none!important}}

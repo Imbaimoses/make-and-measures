@@ -26,6 +26,29 @@ class ProductFormValidationTests(TestCase):
         self.assertEqual(form.cleaned_data["colour"], "Standard")
         self.assertIsNone(form.cleaned_data["variant_sku"])
 
+    def test_product_upload_form_uses_short_everyday_field_list(self):
+        self.assertEqual(
+            list(ProductForm().fields),
+            ["name", "sku", "category", "image", "cost_price", "selling_price", "previous_price"],
+        )
+        self.assertEqual(
+            list(ProductVariantForm().fields),
+            ["size", "colour", "variant_sku", "stock_quantity"],
+        )
+
+    def test_size_and_quantity_are_required_for_a_new_shoe(self):
+        formset_data = {
+            "variants-TOTAL_FORMS": "1",
+            "variants-INITIAL_FORMS": "0",
+            "variants-MIN_NUM_FORMS": "0",
+            "variants-MAX_NUM_FORMS": "1000",
+            "variants-0-size": "",
+            "variants-0-stock_quantity": "",
+        }
+        from .forms import ProductVariantFormSet
+        formset = ProductVariantFormSet(data=formset_data, instance=Product())
+        self.assertFalse(formset.is_valid())
+
     def test_negative_cost_or_selling_price_is_rejected(self):
         for field in ("cost_price", "selling_price"):
             with self.subTest(field=field):
@@ -115,6 +138,18 @@ class CatalogueAccessAndActionsTests(TestCase):
         self.assertTrue(self.archived_product.is_active)
         self.client.force_login(self.partner)
         self.assertContains(self.client.get(reverse("partner_catalogue")), "Archived Shoe")
+
+    def test_size_stock_summary_combines_colours_and_ignores_inactive_variants(self):
+        ProductVariant.objects.create(
+            product=self.product, size="42", colour="Brown", stock_quantity=4
+        )
+        self.assertEqual(
+            self.product.size_stock_summary,
+            [
+                {"size": "42", "quantity": 7},
+                {"size": "43", "quantity": 0},
+            ],
+        )
 
     def test_variant_size_and_colour_must_be_unique_per_product(self):
         with self.assertRaises(IntegrityError):
