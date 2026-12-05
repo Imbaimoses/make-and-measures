@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import F
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -305,6 +305,19 @@ def complete_sale(request):
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
         return _render_my_sales(request, form)
+    except IntegrityError:
+        reference = form.cleaned_data.get("manual_reference", "")
+        if (
+            payment_method in {Sale.PaymentMethod.BUYGOODS, Sale.PaymentMethod.POCHI}
+            and reference
+            and Sale.objects.filter(mpesa_reference__iexact=reference).exists()
+        ):
+            form.add_error(
+                "manual_reference",
+                "This M-Pesa transaction code has already been recorded. Check the receipt and enter the correct code.",
+            )
+            return _render_my_sales(request, form)
+        raise
 
     if not is_mpesa:
         request.session.pop(CART_SESSION_KEY, None)
