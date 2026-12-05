@@ -3,7 +3,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from django.db import transaction
 
 from apps.sales.models import Sale
-from .models import CommissionSettings, PartnerCommission
+from .models import PartnerCommission
 
 
 CENT = Decimal("0.01")
@@ -16,12 +16,12 @@ def accrue_sale_commissions(sale_id):
     if sale.status != Sale.Status.COMPLETE:
         return 0
 
-    rate = CommissionSettings.current_rate()
     created = 0
     for item in sale.items.select_for_update().all():
         cost = item.cost_price_snapshot
         selling = item.unit_price
         gross_profit = max(Decimal("0.00"), (selling - cost) * item.quantity)
+        rate = item.commission_rate_snapshot
         amount = (gross_profit * rate / Decimal("100")).quantize(CENT, rounding=ROUND_HALF_UP)
         _, was_created = PartnerCommission.objects.get_or_create(
             sale_item=item,
