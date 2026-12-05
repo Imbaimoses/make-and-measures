@@ -23,6 +23,27 @@ class ManualPaymentFormTests(TestCase):
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data["manual_reference"], "QAB12CDE34")
 
+    def test_manual_reference_cannot_be_reused_even_with_different_letter_case(self):
+        seller = User.objects.create_user(
+            username="manual-ref-owner",
+            password="TestPassword!739",
+            staff_id="MANUAL-REF",
+        )
+        Sale.objects.create(
+            seller=seller,
+            payment_method=Sale.PaymentMethod.BUYGOODS,
+            mpesa_reference="QAB12CDE34",
+            total_amount="1200.00",
+        )
+        form = SaleCheckoutForm(data={
+            "payment_method": Sale.PaymentMethod.POCHI,
+            "manual_reference": "qab12cde34",
+            "manual_payment_received": "on",
+        })
+        self.assertFalse(form.is_valid())
+        self.assertIn("manual_reference", form.errors)
+        self.assertIn("already been recorded", str(form.errors["manual_reference"]))
+
     def test_pochi_requires_manual_receipt_confirmation(self):
         form = SaleCheckoutForm(data={
             "payment_method": Sale.PaymentMethod.POCHI,
