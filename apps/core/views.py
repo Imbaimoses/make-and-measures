@@ -91,6 +91,38 @@ def _financial_dashboard_context(user, is_admin):
             return None
         return ((current - previous) * Decimal("100") / previous).quantize(Decimal("0.1"))
 
+    # Product and size insights are derived only from completed sale items.
+    product_totals = {}
+    size_totals = {}
+    for item in items.select_related("variant__product"):
+        product_label = item.product_name
+        entry = product_totals.setdefault(product_label, {"name": product_label, "units": 0, "revenue": Decimal("0.00")})
+        entry["units"] += item.quantity
+        entry["revenue"] += item.unit_price * item.quantity
+        size_totals[item.size] = size_totals.get(item.size, 0) + item.quantity
+    best_selling_products = sorted(product_totals.values(), key=lambda row: (-row["units"], -row["revenue"]))[:5]
+    top_sizes = sorted(size_totals.items(), key=lambda row: (-row[1], row[0]))[:5]
+
+    recent_cutoff = today - timedelta(days=30)
+    recent_product_names = set(
+        items.filter(sale__created_at__date__gte=recent_cutoff)
+        .values_list("product_name", flat=True)
+        .distinct()
+    )
+    slow_moving_products = list(
+        Product.objects.filter(is_active=True, is_archived=False)
+        .exclude(name__in=recent_product_names)
+        .values_list("name", flat=True)[:5]
+    )
+    low_stock_variants = list(
+        ProductVariant.objects.filter(
+            is_active=True,
+            product__is_active=True,
+            product__is_archived=False,
+            stock_quantity__lte=2,
+        ).select_related("product").order_by("stock_quantity")[:6]
+    )
+
     context = {
         "week_growth_percent": growth_percent(revenue_week, revenue_previous_week),
         "month_growth_percent": growth_percent(revenue_month, revenue_previous_month),
@@ -109,6 +141,11 @@ def _financial_dashboard_context(user, is_admin):
         "pairs_week": pairs(items.filter(sale__created_at__date__gte=week_start, sale__created_at__date__lte=today)),
         "pairs_month": pairs(items.filter(sale__created_at__date__gte=month_start, sale__created_at__date__lte=today)),
         "sales_trend": trend, "best_sales_day": peak,
+        "best_selling_products": best_selling_products,
+        "top_sizes": top_sizes,
+        "slow_moving_products": slow_moving_products,
+        "low_stock_variants": low_stock_variants,
+        "stock_ageing_note": "Stock receipt dates are not yet recorded, so accurate stock-ageing figures are not available.",
         "recent_sales": sales.select_related("seller").prefetch_related("items").order_by("-created_at")[:5],
         "dashboard_refreshed_at": timezone.now(),
     }
