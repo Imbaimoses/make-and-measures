@@ -19,7 +19,7 @@
                     <h3>Today</h3>
                     <div class="summary-metric-row"><span>Sales revenue</span><strong>KSh {{ revenue_today|floatformat:2 }}</strong></div>
                     <div class="summary-metric-row"><span>Immediate profit</span><strong>KSh {{ gross_profit_today|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ commission_today|floatformat:2 }}</strong></div>
+                    <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ partner_profit_today|floatformat:2 }}</strong></div>
                     <div class="summary-metric-row"><span>Operating expenses</span><strong>KSh {{ expense_today|floatformat:2 }}</strong></div>
                     <div class="summary-metric-row summary-final-profit"><span>Final business profit</span><strong>KSh {{ net_profit_today|floatformat:2 }}</strong></div>
                 </section>
@@ -27,7 +27,7 @@
                     <h3>This week</h3>
                     <div class="summary-metric-row"><span>Sales revenue</span><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
                     <div class="summary-metric-row"><span>Immediate profit</span><strong>KSh {{ gross_profit_week|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ commission_week|floatformat:2 }}</strong></div>
+                    <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ partner_profit_week|floatformat:2 }}</strong></div>
                     <div class="summary-metric-row"><span>Operating expenses</span><strong>KSh {{ expense_week|floatformat:2 }}</strong></div>
                     <div class="summary-metric-row summary-final-profit"><span>Final business profit</span><strong>KSh {{ net_profit_week|floatformat:2 }}</strong></div>
                 </section>
@@ -35,7 +35,7 @@
                     <h3>This month</h3>
                     <div class="summary-metric-row"><span>Sales revenue</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
                     <div class="summary-metric-row"><span>Immediate profit</span><strong>KSh {{ gross_profit_month|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ commission_month|floatformat:2 }}</strong></div>
+                    <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ partner_profit_month|floatformat:2 }}</strong></div>
                     <div class="summary-metric-row"><span>Operating expenses</span><strong>KSh {{ expense_month|floatformat:2 }}</strong></div>
                     <div class="summary-metric-row summary-final-profit"><span>Final business profit</span><strong>KSh {{ net_profit_month|floatformat:2 }}</strong></div>
                 </section>
@@ -79,22 +79,22 @@
         <article class="stat-card sales-insights-card partner-summary-card" id="sales-coming-soon-card">
             <div class="stat-card-top"><span>MY BUSINESS SUMMARY</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div>
             <div class="sales-insights-heading"><div><h2>My sales and profit</h2><p>Your completed sales and personal earnings.</p></div><span class="live-indicator"><i></i> LIVE SUMMARY</span></div>
-            <div class="partner-total-profit"><span>MY TOTAL PROFIT</span><strong>KSh {{ commission_total|floatformat:2 }}</strong><small>Your accumulated earnings from completed sales.</small></div>
+            <div class="partner-total-profit"><span>MY TOTAL PROFIT</span><strong>KSh {{ my_total_profit|floatformat:2 }}</strong><small>Your accumulated earnings from completed sales.</small></div>
             <div class="summary-period-grid partner-period-grid">
                 <section class="summary-period-card">
                     <h3>Today</h3>
                     <div class="summary-metric-row"><span>My sales</span><strong>KSh {{ revenue_today|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row summary-partner-profit"><span>My profit today</span><strong>KSh {{ commission_today|floatformat:2 }}</strong></div>
+                    <div class="summary-metric-row summary-partner-profit"><span>My profit today</span><strong>KSh {{ my_profit_today|floatformat:2 }}</strong></div>
                 </section>
                 <section class="summary-period-card">
                     <h3>This week</h3>
                     <div class="summary-metric-row"><span>My sales</span><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row summary-partner-profit"><span>My profit this week</span><strong>KSh {{ commission_week|floatformat:2 }}</strong></div>
+                    <div class="summary-metric-row summary-partner-profit"><span>My profit this week</span><strong>KSh {{ my_profit_week|floatformat:2 }}</strong></div>
                 </section>
                 <section class="summary-period-card">
                     <h3>This month</h3>
                     <div class="summary-metric-row"><span>My sales</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row summary-partner-profit"><span>My profit this month</span><strong>KSh {{ commission_month|floatformat:2 }}</strong></div>
+                    <div class="summary-metric-row summary-partner-profit"><span>My profit this month</span><strong>KSh {{ my_profit_month|floatformat:2 }}</strong></div>
                 </section>
             </div>
             <div class="sales-insights-lower partner-summary-lower">
