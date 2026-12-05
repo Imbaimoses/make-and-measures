@@ -10,6 +10,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.catalog.models import ProductVariant
+from apps.commissions.models import CommissionSettings
+from apps.commissions.services import accrue_sale_commissions
 from apps.core.decorators import role_required
 from apps.payments.daraja import (
     DarajaError,
@@ -230,6 +232,7 @@ def complete_sale(request):
 
             sale_lines = []
             total = Decimal("0.00")
+            commission_rate = CommissionSettings.current_rate()
             for variant_id, quantity in cart.items():
                 variant = by_id[variant_id]
                 product = variant.product
@@ -278,9 +281,13 @@ def complete_sale(request):
                     colour=variant.colour,
                     quantity=quantity,
                     unit_price=unit_price,
+                    cost_price_snapshot=product.cost_price,
+                    commission_rate_snapshot=commission_rate,
                 ))
 
             SaleItem.objects.bulk_create(items)
+            if not is_mpesa:
+                accrue_sale_commissions(sale.pk)
 
             mpesa_payment = None
             if is_mpesa:
