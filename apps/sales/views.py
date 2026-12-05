@@ -152,6 +152,44 @@ def add_to_cart(request):
 @login_required
 @role_required("AGENT")
 @require_POST
+def update_cart_quantity(request, variant_id):
+    cart = _read_cart(request)
+    if variant_id not in cart:
+        messages.error(request, "That item is no longer in your cart.")
+        return redirect("my_sales")
+
+    try:
+        quantity = int(request.POST.get("quantity", ""))
+    except (TypeError, ValueError):
+        messages.error(request, "Enter a valid quantity.")
+        return redirect("my_sales")
+
+    if quantity < 1:
+        messages.error(request, "Quantity must be at least one pair.")
+        return redirect("my_sales")
+
+    variant = get_object_or_404(
+        ProductVariant.objects.select_related("product"),
+        pk=variant_id,
+    )
+    product = variant.product
+    if not (variant.is_active and product.is_active and not product.is_archived):
+        messages.error(request, "This shoe size is no longer available. Remove it from your cart.")
+        return redirect("my_sales")
+    if quantity > variant.stock_quantity:
+        messages.error(request, f"Only {variant.stock_quantity} pair(s) are currently available in this size.")
+        return redirect("my_sales")
+
+    cart[variant_id] = quantity
+    request.session[CART_SESSION_KEY] = {str(key): value for key, value in cart.items()}
+    request.session.modified = True
+    messages.success(request, "Cart quantity updated.")
+    return redirect("my_sales")
+
+
+@login_required
+@role_required("AGENT")
+@require_POST
 def remove_from_cart(request, variant_id):
     cart = _read_cart(request)
     cart.pop(variant_id, None)

@@ -1,0 +1,53 @@
+{% if dashboard_products %}
+    <div class="product-grid dashboard-shoes-grid">
+        {% for product in dashboard_products %}
+            <article class="product-card dashboard-shoe-card">
+                <a class="dashboard-shoe-link" href="{{ catalogue_url }}" aria-label="Open catalogue to view {{ product.name }}">
+                    <div class="product-card-image dashboard-shoe-photo">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                            <div class="product-image-placeholder">Photo not added</div>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="product-card-body">
+                    <span class="product-category">{{ product.get_category_display }}</span>
+                    <h2>{{ product.name }}</h2>
+                    <span class="product-sku">SKU {{ product.sku }}</span>
+                    <div class="product-price-row">
+                        <div><span>Selling price</span><strong>KSh {{ product.selling_price|floatformat:2 }}</strong></div>
+                        {% if is_admin_dashboard %}
+                            <div><span>Cost price</span><strong>KSh {{ product.cost_price|floatformat:2 }}</strong></div>
+                        {% endif %}
+                        {% if product.previous_price %}
+                            <div><span>Previous price</span><strong>KSh {{ product.previous_price|floatformat:2 }}</strong></div>
+                        {% endif %}
+                    </div>
+                    <div class="product-variants-summary"><strong>{% if is_admin_dashboard %}Sizes, colours and stock{% else %}Available sizes and colours{% endif %}</strong></div>
+                    <ul class="admin-variant-list">
+                        {% for variant in product.variants.all %}
+                            <li><span>{{ variant.size }} · {{ variant.colour }}</span><strong>{{ variant.stock_quantity }} in stock</strong></li>
+                        {% empty %}
+                            <li><span>No active sizes added yet</span></li>
+                        {% endfor %}
+                    </ul>
+                    {% if is_admin_dashboard %}
+                        <div class="product-card-actions"><a href="{% url 'product_edit' product.pk %}" class="secondary-button">Edit shoe</a></div>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+    <div class="dashboard-shoes-footer">
+        <span>Showing {{ dashboard_products|length }} of {{ catalogue_products_count }} shoes</span>
+        <a href="{{ catalogue_url }}">Open full catalogue <span aria-hidden="true">&#8594;</span></a>
+    </div>
+{% else %}
+    <div class="catalogue-empty dashboard-shoes-empty">
+        <div class="empty-state-icon" aria-hidden="true">&#9638;</div>
+        <h2>{% if is_admin_dashboard %}No active shoes yet{% else %}No shoes available right now{% endif %}</h2>
+        <p>{% if is_admin_dashboard %}Add a shoe and its photo, then keep it active to display it here.{% else %}Active shoes with available stock will appear here.{% endif %}</p>
+        <a class="panel-action" href="{{ catalogue_url }}">{% if is_admin_dashboard %}Manage products{% else %}Open shoe catalogue{% endif %} &#8594;</a>
+    </div>
+{% endif %}

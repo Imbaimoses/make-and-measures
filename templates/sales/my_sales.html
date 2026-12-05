@@ -6,27 +6,29 @@
 {% block content %}
 <div class="catalogue-screen sales-screen">
     <section class="sales-hero">
-        <div><span class="eyebrow">PARTNER SALES DESK</span><h1>My Sales</h1><p>Build a sale, confirm how the customer paid, and the available stock updates when you record it.</p></div>
-        <a class="sales-hero-link" href="{% url 'partner_catalogue' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg>Browse shoes</a>
+        <div><span class="eyebrow">PARTNER SALES DESK</span><h1>My Sales</h1><p>Review your cart, confirm the customer's payment, and stock updates when the sale is recorded.</p></div>
+        <a class="sales-hero-link" href="{% url 'partner_catalogue' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg>Shoe Collection</a>
     </section>
 
     <div class="sales-workspace-grid">
         <section class="content-panel sales-cart-panel" aria-labelledby="currentSaleHeading">
-            <div class="sales-section-heading"><div><span class="sales-kicker">CHECKOUT</span><h2 id="currentSaleHeading">Current sale</h2></div><span class="sales-item-count">{{ cart_lines|length }} item{{ cart_lines|length|pluralize }}</span></div>
+            <div class="sales-section-heading"><div><span class="sales-kicker">CHECKOUT</span><h2 id="currentSaleHeading">My Cart</h2></div><span class="sales-item-count">{{ cart_lines|length }} item{{ cart_lines|length|pluralize }}</span></div>
             {% if cart_lines %}
                 {% if cart_has_unavailable_items %}<div class="sales-warning" role="alert">One or more items no longer have enough stock. Remove them or return to the catalogue before confirming.</div>{% endif %}
                 <div class="sales-cart-items">
                     {% for line in cart_lines %}
                     <article class="sales-cart-item {% if not line.available %}is-unavailable{% endif %}">
                         <div class="sales-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3"/></svg></div>
-                        <div class="sales-item-main"><strong>{{ line.variant.product.name }}</strong><span>Size {{ line.variant.size }} · {{ line.variant.colour }} · {{ line.quantity }} pair{{ line.quantity|pluralize }}</span>{% if not line.available %}<small>Currently unavailable or stock is too low</small>{% endif %}</div>
-                        <div class="sales-item-price"><span>{{ line.unit_price|floatformat:2 }} each</span><strong>{{ line.line_total|floatformat:2 }}</strong></div>
-                        <form method="post" action="{% url 'sales_cart_remove' line.variant.pk %}">{% csrf_token %}<button class="sales-remove-button" type="submit" aria-label="Remove {{ line.variant.product.name }} from sale">Remove</button></form>
+                        <div class="sales-item-main"><strong>{{ line.variant.product.name }}</strong><span>Size {{ line.variant.size }} · {{ line.variant.colour }}</span>{% if not line.available %}<small>Currently unavailable or stock is too low</small>{% endif %}
+                            <form method="post" action="{% url 'sales_cart_update' line.variant.pk %}" class="sales-quantity-form">{% csrf_token %}<label for="cartQuantity{{ line.variant.pk }}">Quantity</label><input id="cartQuantity{{ line.variant.pk }}" type="number" name="quantity" value="{{ line.quantity }}" min="1" max="{{ line.variant.stock_quantity }}" inputmode="numeric" required><button type="submit" class="secondary-button">Update</button></form>
+                        </div>
+                        <div class="sales-item-price"><span>KSh {{ line.unit_price|floatformat:2 }} per pair</span><strong>KSh {{ line.line_total|floatformat:2 }}</strong></div>
+                        <form method="post" action="{% url 'sales_cart_remove' line.variant.pk %}">{% csrf_token %}<button class="sales-remove-button" type="submit" aria-label="Remove {{ line.variant.product.name }} from cart">Remove</button></form>
                     </article>
                     {% endfor %}
                 </div>
 
-                <div class="sales-total-row"><span>Total to collect</span><strong>{{ cart_total|floatformat:2 }}</strong></div>
+                <div class="sales-total-row"><span>Cart total</span><strong>KSh {{ cart_total|floatformat:2 }}</strong></div>
                 <form method="post" action="{% url 'sales_complete' %}" class="sales-payment-form">
                     {% csrf_token %}
                     {% if checkout_form.non_field_errors %}<div class="sales-warning" role="alert">{{ checkout_form.non_field_errors }}</div>{% endif %}
@@ -44,7 +46,7 @@
                     <button class="sales-complete-button" type="submit" {% if cart_has_unavailable_items %}disabled{% endif %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span data-cash-submit>Record cash sale and update stock</span><span data-mpesa-submit hidden>Send M-Pesa prompt</span></button>
                 </form>
             {% else %}
-                <div class="sales-cart-empty"><span class="sales-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3"/></svg></span><h3>Your sale cart is empty</h3><p>Search the shoe catalogue and add the size and colour the customer wants.</p><a class="sales-hero-link" href="{% url 'partner_catalogue' %}">Find shoes</a></div>
+                <div class="sales-cart-empty"><span class="sales-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3"/></svg></span><h3>Your cart is empty</h3><p>Browse the Shoe Collection and add the sizes and quantities you need.</p><a class="sales-hero-link" href="{% url 'partner_catalogue' %}">Find shoes</a></div>
             {% endif %}
         </section>
 
