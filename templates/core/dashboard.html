@@ -32,8 +32,8 @@
         </article>
         <article class="performance-panel">
             <div class="performance-panel-heading"><div><h3>Growth comparison</h3><p>Current period against previous period</p></div></div>
-            <div class="comparison-row"><div><span>Week on week</span><small>Previous: KSh {{ revenue_previous_week|floatformat:2 }}</small></div><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
-            <div class="comparison-row"><div><span>Month on month</span><small>Previous: KSh {{ revenue_previous_month|floatformat:2 }}</small></div><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
+            <div class="comparison-row"><div><span>Week on week</span><small>Previous: KSh {{ revenue_previous_week|floatformat:2 }} · {% if week_growth_percent != None %}{{ week_growth_percent }}%{% else %}No prior comparison{% endif %}</small></div><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
+            <div class="comparison-row"><div><span>Month on month</span><small>Previous: KSh {{ revenue_previous_month|floatformat:2 }} · {% if month_growth_percent != None %}{{ month_growth_percent }}%{% else %}No prior comparison{% endif %}</small></div><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
             <div class="comparison-row"><div><span>Pairs sold today</span><small>{{ pairs_week }} pairs this week</small></div><strong>{{ pairs_today }}</strong></div>
             <div class="comparison-row"><div><span>Pairs sold this month</span><small>Completed transactions only</small></div><strong>{{ pairs_month }}</strong></div>
         </article>
