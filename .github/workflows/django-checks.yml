@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/catalog-cart-improvements
+      - feature/simple-shoe-stock-ui
   pull_request:
     branches:
       - deployment-make-measures-20261129
+      - fix/dashboard-shoe-display
 
 permissions:
   contents: read
