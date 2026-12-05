@@ -22,13 +22,13 @@
                         <div class="sales-item-main"><strong>{{ line.variant.product.name }}</strong><span>Size {{ line.variant.size }} · {{ line.variant.colour }}</span>{% if not line.available %}<small>Currently unavailable or stock is too low</small>{% endif %}
                             <form method="post" action="{% url 'sales_cart_update' line.variant.pk %}" class="sales-quantity-form">{% csrf_token %}<label for="cartQuantity{{ line.variant.pk }}">Quantity</label><input id="cartQuantity{{ line.variant.pk }}" type="number" name="quantity" value="{{ line.quantity }}" min="1" max="{{ line.variant.stock_quantity }}" inputmode="numeric" required><button type="submit" class="secondary-button">Update</button></form>
                         </div>
-                        <div class="sales-item-price"><span>{{ line.unit_price|floatformat:2 }} each</span><strong>{{ line.line_total|floatformat:2 }}</strong></div>
+                        <div class="sales-item-price"><span>KSh {{ line.unit_price|floatformat:2 }} per pair</span><strong>KSh {{ line.line_total|floatformat:2 }}</strong></div>
                         <form method="post" action="{% url 'sales_cart_remove' line.variant.pk %}">{% csrf_token %}<button class="sales-remove-button" type="submit" aria-label="Remove {{ line.variant.product.name }} from cart">Remove</button></form>
                     </article>
                     {% endfor %}
                 </div>
 
-                <div class="sales-total-row"><span>Cart total</span><strong>{{ cart_total|floatformat:2 }}</strong></div>
+                <div class="sales-total-row"><span>Cart total</span><strong>KSh {{ cart_total|floatformat:2 }}</strong></div>
                 <form method="post" action="{% url 'sales_complete' %}" class="sales-payment-form">
                     {% csrf_token %}
                     {% if checkout_form.non_field_errors %}<div class="sales-warning" role="alert">{{ checkout_form.non_field_errors }}</div>{% endif %}
