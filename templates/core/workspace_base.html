@@ -18,7 +18,7 @@
             <span class="brand-name"><strong>MAKE &amp; MEASURES</strong><small>BUSINESS MANAGEMENT</small></span>
         </a>
         <div class="workspace-label">
-            {% if user.role == "ADMIN" or user.is_superuser %}MY BUSINESS PORTAL (ADMIN){% else %}MY BUSINESS PORTAL{% endif %}
+            MY BUSINESS PORTAL
         </div>
         <nav class="side-navigation" aria-label="Main navigation">
             {% with route=request.resolver_match.url_name %}
@@ -43,16 +43,16 @@
                 </a>
             {% else %}
                 <a href="{% url 'agent_dashboard' %}" class="nav-link {% if route == 'agent_dashboard' %}active{% endif %}" {% if route == 'agent_dashboard' %}aria-current="page"{% endif %}>
-                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Home</span>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Dashboard</span>
                 </a>
-                <div class="nav-section-label">MY BUSINESS PORTAL</div>
+                <div class="nav-section-label">BUSINESS MANAGEMENT</div>
                 <a href="{% url 'partner_catalogue' %}" class="nav-link catalogue-nav-link {% if route == 'partner_catalogue' %}active{% endif %}" {% if route == 'partner_catalogue' %}aria-current="page"{% endif %}>
-                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg></span><span>Shoe catalogue</span>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg></span><span>Products</span>
                 </a>
                 <a href="{% url 'my_sales' %}" class="nav-link {% if route == 'my_sales' %}active{% endif %}" {% if route == 'my_sales' %}aria-current="page"{% endif %}>
-                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span>My Sales</span>{% if sales_cart_count %}<small class="cart-count-badge">{{ sales_cart_count }}</small>{% endif %}
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span>Sales</span>{% if sales_cart_count %}<small class="cart-count-badge">{{ sales_cart_count }}</small>{% endif %}
                 </a>
-                <span class="nav-link disabled-link"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8H9.5a2 2 0 0 0 0 4h5a2 2 0 0 1 0 4H8"/></svg></span><span>My Profit</span><small>Soon</small></span>
+                <span class="nav-link disabled-link"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8H9.5a2 2 0 0 0 0 4h5a2 2 0 0 1 0 4H8"/></svg></span><span>My Profit Today</span><small>Soon</small></span>
             {% endif %}
             {% endwith %}
         </nav>
@@ -69,7 +69,7 @@
     <div class="main-shell">
         <header class="topbar">
             <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">&#9776;</button>
-            <div class="topbar-heading"><span class="topbar-label">MAKE &amp; MEASURES</span><strong>{% block workspace_heading %}{% if user.role == "ADMIN" or user.is_superuser %}Administrator Dashboard{% else %}Agent Dashboard{% endif %}{% endblock %}</strong></div>
+            <div class="topbar-heading"><span class="topbar-label">MAKE &amp; MEASURES</span><strong>{% block workspace_heading %}Dashboard{% endblock %}</strong></div>
             <div class="topbar-right"><span class="secure-indicator"><span></span> Secure workspace</span><div class="topbar-avatar">{{ user.full_name|default:user.username|slice:":1"|upper }}</div></div>
         </header>
         <main class="dashboard-content">
