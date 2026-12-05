@@ -3,12 +3,13 @@ from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import User
+from apps.catalog.models import Product, ProductVariant
 from apps.accounts.forms import (
     AgentCreateForm,
     AgentEditForm,
@@ -67,6 +68,15 @@ def logout_view(request):
 @never_cache
 @role_required("ADMIN")
 def admin_dashboard(request):
+    dashboard_products = (
+        Product.objects.filter(is_active=True, is_archived=False)
+        .prefetch_related(
+            Prefetch(
+                "variants",
+                queryset=ProductVariant.objects.filter(is_active=True),
+            )
+        )[:4]
+    )
     return render(
         request,
         "core/dashboard.html",
@@ -80,6 +90,10 @@ def admin_dashboard(request):
                 is_active=True,
                 is_archived=False,
             ).count(),
+            "catalogue_products_count": Product.objects.filter(
+                is_active=True, is_archived=False
+            ).count(),
+            "dashboard_products": dashboard_products,
         },
     )
 
@@ -87,7 +101,28 @@ def admin_dashboard(request):
 @never_cache
 @role_required("AGENT")
 def agent_dashboard(request):
-    return render(request, "core/dashboard.html", {})
+    available_variants = ProductVariant.objects.filter(
+        is_active=True,
+        stock_quantity__gt=0,
+    )
+    available_products = Product.objects.filter(
+        is_active=True,
+        is_archived=False,
+        variants__is_active=True,
+        variants__stock_quantity__gt=0,
+    ).distinct()
+    dashboard_products = (
+        available_products
+        .prefetch_related(Prefetch("variants", queryset=available_variants))[:4]
+    )
+    return render(
+        request,
+        "core/dashboard.html",
+        {
+            "catalogue_products_count": available_products.count(),
+            "dashboard_products": dashboard_products,
+        },
+    )
 
 
 def access_denied(request):
