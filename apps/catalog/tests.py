@@ -139,6 +139,18 @@ class CatalogueAccessAndActionsTests(TestCase):
         self.client.force_login(self.partner)
         self.assertContains(self.client.get(reverse("partner_catalogue")), "Archived Shoe")
 
+    def test_size_stock_summary_combines_colours_and_ignores_inactive_variants(self):
+        ProductVariant.objects.create(
+            product=self.product, size="42", colour="Brown", stock_quantity=4
+        )
+        self.assertEqual(
+            self.product.size_stock_summary,
+            [
+                {"size": "42", "quantity": 7},
+                {"size": "43", "quantity": 0},
+            ],
+        )
+
     def test_variant_size_and_colour_must_be_unique_per_product(self):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
