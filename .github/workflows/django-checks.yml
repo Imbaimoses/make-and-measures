@@ -1,0 +1,38 @@
+name: Django checks
+
+on:
+  push:
+    branches:
+      - feature/catalog-cart-improvements
+  pull_request:
+    branches:
+      - deployment-make-measures-20261129
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run Django system checks
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.dev
+        run: python manage.py check
+
+      - name: Run automated tests
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.dev
+        run: python manage.py test
