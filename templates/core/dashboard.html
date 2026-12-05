@@ -1,89 +1,64 @@
 {% extends "core/workspace_base.html" %}
 {% load static %}
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/shoe-display.css' %}?v=1">
-<link rel="stylesheet" href="{% static 'css/dashboard-performance.css' %}?v=1">
-{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/shoe-display.css' %}?v=1"><link rel="stylesheet" href="{% static 'css/dashboard-performance.css' %}?v=2">{% endblock %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 {% if user.role == "ADMIN" or user.is_superuser %}
-<section class="welcome-section">
-    <div><span class="eyebrow">BUSINESS OVERVIEW</span><h1>Welcome back, {{ user.full_name|default:user.username }}</h1><p>Your live business and financial performance.</p><a class="home-catalogue-cta" href="{% url 'product_list' %}"><span>Manage shoe catalogue</span></a></div>
-</section>
-<section class="performance-section">
-    <div class="performance-heading"><div><span class="eyebrow">FINANCIAL CONTROL CENTRE</span><h2>Business performance</h2><p>Completed sales, earned commissions and recorded operating expenses.</p></div><span class="live-indicator"><i></i> LIVE · Updated {{ dashboard_refreshed_at|date:"H:i:s" }}</span></div>
-    <div class="performance-kpis">
-        <article class="performance-card primary"><span>REVENUE TODAY</span><strong>KSh {{ revenue_today|floatformat:2 }}</strong><small>KSh {{ revenue_week|floatformat:2 }} this week</small></article>
-        <article class="performance-card"><span>GROSS PROFIT · MONTH</span><strong>KSh {{ gross_profit_month|floatformat:2 }}</strong><small>After shoe buying costs</small></article>
-        <article class="performance-card"><span>PARTNER COMMISSIONS</span><strong>KSh {{ commission_month|floatformat:2 }}</strong><small>Earned this month</small></article>
-        <article class="performance-card"><span>OPERATING EXPENSES</span><strong>KSh {{ expense_month|floatformat:2 }}</strong><small>Recorded this month</small></article>
-        <article class="performance-card profit"><span>NET PROFIT · MONTH</span><strong>KSh {{ net_profit_month|floatformat:2 }}</strong><small>After commissions and expenses</small></article>
-        <article class="performance-card"><span>COMMISSION PAYABLE</span><strong>KSh {{ commission_outstanding|floatformat:2 }}</strong><small>KSh {{ commission_paid|floatformat:2 }} paid to date</small></article>
-    </div>
-    <div class="performance-grid">
-        <article class="performance-panel sales-chart-panel">
-            <div class="performance-panel-heading"><div><h3>Daily sales trend</h3><p>Revenue from the last seven days</p></div><span class="chart-period">7 DAYS</span></div>
-            <div class="sales-bars">
-                {% for point in sales_trend %}
-                <div class="sales-bar-column"><strong>KSh {{ point.amount|floatformat:0 }}</strong><div class="sales-bar-track"><i style="height:{{ point.bar_width }}%"></i></div><span>{{ point.date|date:"D" }}</span></div>
-                {% endfor %}
+    <section class="welcome-section">
+        <div><span class="eyebrow">BUSINESS OVERVIEW</span><h1>Welcome back, {{ user.full_name|default:user.username }}</h1><p>Manage your Make &amp; Measures business workspace.</p><a class="home-catalogue-cta" href="{% url 'product_list' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg><span>Manage shoe catalogue</span><svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </section>
+    <section class="stats-grid">
+        <article class="stat-card"><div class="stat-card-top"><span>ACTIVE TEAM MEMBERS</span><span class="stat-icon" aria-hidden="true">&#9675;</span></div><div class="stat-value">{{ active_agents_count }}</div><p>Currently active team members</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>TEAM ACCOUNTS</span><span class="stat-icon" aria-hidden="true">&#9776;</span></div><div class="stat-value">{{ staff_accounts_count }}</div><p>Active staff accounts</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>PRODUCT CATALOGUE</span><span class="stat-icon" aria-hidden="true">&#9638;</span></div><div class="stat-value">{{ catalogue_products_count }}</div><p>Active shoes in your catalogue.</p></article>
+        <article class="stat-card sales-insights-card" id="sales-coming-soon-card">
+            <div class="stat-card-top"><span>SALES PERFORMANCE</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div>
+            <div class="sales-insights-heading"><div><h2>Business sales overview</h2><p>Live figures from completed sales only.</p></div><span class="live-indicator"><i></i> CURRENT DATA</span></div>
+            <div class="sales-insights-kpis">
+                <div><span>REVENUE TODAY</span><strong>KSh {{ revenue_today|floatformat:2 }}</strong></div>
+                <div><span>REVENUE THIS WEEK</span><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
+                <div><span>REVENUE THIS MONTH</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
+                <div><span>GROSS PROFIT THIS MONTH</span><strong>KSh {{ gross_profit_month|floatformat:2 }}</strong></div>
+                <div><span>PARTNER COMMISSION</span><strong>KSh {{ commission_month|floatformat:2 }}</strong></div>
+                <div><span>NET PROFIT THIS MONTH</span><strong>KSh {{ net_profit_month|floatformat:2 }}</strong></div>
             </div>
-            <div class="best-day-line"><span>Highest sales day</span><strong>{{ best_sales_day.date|date:"D, d M" }} · KSh {{ best_sales_day.amount|floatformat:2 }}</strong></div>
+            <div class="sales-insights-lower">
+                <div class="sales-insights-chart">
+                    <div class="performance-panel-heading"><div><h3>Daily revenue</h3><p>Last seven days</p></div></div>
+                    <div class="sales-bars">{% for point in sales_trend %}<div class="sales-bar-column"><strong>KSh {{ point.amount|floatformat:0 }}</strong><div class="sales-bar-track"><i style="height:{{ point.bar_width }}%"></i></div><span>{{ point.date|date:"D" }}</span></div>{% endfor %}</div>
+                    <div class="best-day-line"><span>Highest sales day</span><strong>{{ best_sales_day.date|date:"D, d M" }} · KSh {{ best_sales_day.amount|floatformat:2 }}</strong></div>
+                </div>
+                <div class="sales-insights-periods">
+                    <h3>Period comparison</h3>
+                    <div class="comparison-row"><div><span>Week on week</span><small>Previous: KSh {{ revenue_previous_week|floatformat:2 }} · {% if week_growth_percent != None %}{{ week_growth_percent }}%{% else %}No prior comparison{% endif %}</small></div><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
+                    <div class="comparison-row"><div><span>Month on month</span><small>Previous: KSh {{ revenue_previous_month|floatformat:2 }} · {% if month_growth_percent != None %}{{ month_growth_percent }}%{% else %}No prior comparison{% endif %}</small></div><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
+                    <div class="comparison-row"><div><span>Pairs sold today</span><small>{{ pairs_week }} pairs sold this week</small></div><strong>{{ pairs_today }}</strong></div>
+                    <div class="comparison-row"><div><span>Pairs sold this month</span><small>Completed sales only</small></div><strong>{{ pairs_month }}</strong></div>
+                    <a class="panel-action" href="{% url 'admin_sales' %}">Open sales workspace →</a>
+                </div>
+            </div>
         </article>
-        <article class="performance-panel">
-            <div class="performance-panel-heading"><div><h3>Growth comparison</h3><p>Current period against previous period</p></div></div>
-            <div class="comparison-row"><div><span>Week on week</span><small>Previous: KSh {{ revenue_previous_week|floatformat:2 }} · {% if week_growth_percent != None %}{{ week_growth_percent }}%{% else %}No prior comparison{% endif %}</small></div><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
-            <div class="comparison-row"><div><span>Month on month</span><small>Previous: KSh {{ revenue_previous_month|floatformat:2 }} · {% if month_growth_percent != None %}{{ month_growth_percent }}%{% else %}No prior comparison{% endif %}</small></div><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
-            <div class="comparison-row"><div><span>Pairs sold today</span><small>{{ pairs_week }} pairs this week</small></div><strong>{{ pairs_today }}</strong></div>
-            <div class="comparison-row"><div><span>Pairs sold this month</span><small>Completed transactions only</small></div><strong>{{ pairs_month }}</strong></div>
+    </section>
+    <section class="dashboard-panels">
+        <article class="content-panel dashboard-products-panel">
+            <div class="panel-heading"><div><h2>Recently added shoes</h2><p>Your active products, photos, prices and sizes.</p></div><span class="panel-badge">{{ catalogue_products_count }} ACTIVE</span></div>
+            {% url 'product_list' as catalogue_url %}
+            {% include "core/_dashboard_shoes.html" with catalogue_url=catalogue_url is_admin_dashboard=True %}
         </article>
-    </div>
-    <article class="performance-panel recent-sales-panel">
-        <div class="performance-panel-heading"><div><h3>Recent completed sales</h3><p>Latest transactions recorded in the business</p></div><a href="{% url 'admin_sales' %}">View all sales →</a></div>
-        {% if recent_sales %}
-        <div class="performance-table-wrap"><table class="performance-table"><thead><tr><th>Sale</th><th>Partner</th><th>Date</th><th>Payment</th><th>Total</th></tr></thead><tbody>
-        {% for sale in recent_sales %}<tr><td>#{{ sale.pk }}</td><td>{{ sale.seller.get_full_name|default:sale.seller.username }}</td><td>{{ sale.created_at|date:"d M Y, H:i" }}</td><td>{{ sale.get_payment_method_display }}</td><td>KSh {{ sale.total_amount|floatformat:2 }}</td></tr>{% endfor %}
-        </tbody></table></div>
-        {% else %}<p class="performance-empty">Completed sales will appear here as transactions are recorded.</p>{% endif %}
-    </article>
-</section>
-<section class="stats-grid">
-    <article class="stat-card"><div class="stat-card-top"><span>ACTIVE TEAM MEMBERS</span><span class="stat-icon">&#9675;</span></div><div class="stat-value">{{ active_agents_count }}</div><p>Currently active team members</p></article>
-    <article class="stat-card"><div class="stat-card-top"><span>TEAM ACCOUNTS</span><span class="stat-icon">&#9776;</span></div><div class="stat-value">{{ staff_accounts_count }}</div><p>Active staff accounts</p></article>
-    <article class="stat-card"><div class="stat-card-top"><span>PRODUCT CATALOGUE</span><span class="stat-icon">&#9638;</span></div><div class="stat-value">{{ catalogue_products_count }}</div><p>Active shoes in your catalogue.</p></article>
-    <article class="stat-card"><div class="stat-card-top"><span>PAIRS SOLD TODAY</span><span class="stat-icon">&#8594;</span></div><div class="stat-value">{{ pairs_today }}</div><p>KSh {{ revenue_today|floatformat:2 }} revenue today</p></article>
-</section>
-<section class="dashboard-panels">
-    <article class="content-panel dashboard-products-panel"><div class="panel-heading"><div><h2>Recently added shoes</h2><p>Your active products, photos, prices and sizes.</p></div><span class="panel-badge">{{ catalogue_products_count }} ACTIVE</span></div>{% url 'product_list' as catalogue_url %}{% include "core/_dashboard_shoes.html" with catalogue_url=catalogue_url is_admin_dashboard=True %}</article>
-    <article class="content-panel"><div class="panel-heading"><div><h2>Team access</h2><p>Manage the accounts in your workspace.</p></div></div><div class="empty-state"><div class="empty-state-icon">&#9675;</div><h3>Keep your team up to date</h3><p>Create and manage team accounts from the team directory.</p><a class="panel-action" href="{% url 'agent_list' %}">Manage team →</a></div></article>
-</section>
+        <article class="content-panel"><div class="panel-heading"><div><h2>Team access</h2><p>Manage the accounts in your workspace.</p></div></div><div class="empty-state"><div class="empty-state-icon" aria-hidden="true">&#9675;</div><h3>Keep your team up to date</h3><p>Create and manage agent accounts from the team directory.</p><a class="panel-action" href="{% url 'agent_list' %}">Manage team &#8594;</a></div></article>
+    </section>
 {% else %}
-<section class="welcome-section"><div><span class="eyebrow">BUSINESS OVERVIEW</span><h1>Welcome back, {{ user.full_name|default:user.username }}</h1><p>Your sales performance and partner earnings at a glance.</p><a class="home-catalogue-cta" href="{% url 'partner_catalogue' %}"><span>View product catalogue</span></a></div></section>
-<section class="performance-section" id="partner-earnings">
-    <div class="performance-heading"><div><span class="eyebrow">YOUR PERFORMANCE</span><h2>Sales &amp; earnings</h2><p>Your completed sales and automatically calculated commission.</p></div><span class="live-indicator"><i></i> LIVE · Updated {{ dashboard_refreshed_at|date:"H:i:s" }}</span></div>
-    <div class="performance-kpis partner-kpis">
-        <article class="performance-card primary"><span>YOUR SALES · TODAY</span><strong>KSh {{ revenue_today|floatformat:2 }}</strong><small>KSh {{ revenue_week|floatformat:2 }} this week</small></article>
-        <article class="performance-card"><span>PAIRS SOLD · MONTH</span><strong>{{ pairs_month }}</strong><small>{{ pairs_today }} sold today</small></article>
-        <article class="performance-card profit"><span>COMMISSION EARNED · MONTH</span><strong>KSh {{ commission_month|floatformat:2 }}</strong><small>KSh {{ commission_today|floatformat:2 }} earned today</small></article>
-        <article class="performance-card"><span>COMMISSION PAID</span><strong>KSh {{ commission_paid|floatformat:2 }}</strong><small>Payments recorded to date</small></article>
-        <article class="performance-card"><span>COMMISSION AWAITING PAYMENT</span><strong>KSh {{ commission_outstanding|floatformat:2 }}</strong><small>Earned from completed sales</small></article>
-    </div>
-    <div class="performance-grid">
-        <article class="performance-panel sales-chart-panel"><div class="performance-panel-heading"><div><h3>Your daily sales trend</h3><p>Revenue from your last seven days</p></div><span class="chart-period">7 DAYS</span></div><div class="sales-bars">{% for point in sales_trend %}<div class="sales-bar-column"><strong>KSh {{ point.amount|floatformat:0 }}</strong><div class="sales-bar-track"><i style="height:{{ point.bar_width }}%"></i></div><span>{{ point.date|date:"D" }}</span></div>{% endfor %}</div><div class="best-day-line"><span>Your highest sales day</span><strong>{{ best_sales_day.date|date:"D, d M" }} · KSh {{ best_sales_day.amount|floatformat:2 }}</strong></div></article>
-        <article class="performance-panel"><div class="performance-panel-heading"><div><h3>Your sales comparison</h3><p>Weekly and monthly activity</p></div></div><div class="comparison-row"><div><span>This week</span><small>Last week: KSh {{ revenue_previous_week|floatformat:2 }}</small></div><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div><div class="comparison-row"><div><span>This month</span><small>Last month: KSh {{ revenue_previous_month|floatformat:2 }}</small></div><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div><div class="comparison-row"><div><span>Gross profit generated</span><small>Before your commission share</small></div><strong>KSh {{ gross_profit_month|floatformat:2 }}</strong></div></article>
-    </div>
-</section>
-<section class="stats-grid agent-stats">
-    <article class="stat-card"><div class="stat-card-top"><span>PRODUCT CATALOGUE</span><span class="stat-icon">&#9638;</span></div><div class="stat-value">{{ catalogue_products_count }}</div><p>Active shoes in the product catalogue.</p></article>
-    <article class="stat-card"><div class="stat-card-top"><span>SALES THIS MONTH</span><span class="stat-icon">&#8594;</span></div><div class="stat-value">{{ pairs_month }}</div><p>Pairs sold this month.</p></article>
-    <article class="stat-card"><div class="stat-card-top"><span>MY PROFIT TODAY</span><span class="stat-icon">&#9675;</span></div><div class="stat-value">KSh {{ commission_today|floatformat:2 }}</div><p>Your earned commission today.</p></article>
-    <article class="stat-card"><div class="stat-card-top"><span>ACCOUNT STATUS</span><span class="stat-icon">&#10003;</span></div><div class="stat-value status-text">Active</div><p>Your account is currently enabled.</p></article>
-</section>
-<section class="content-panel agent-welcome-panel dashboard-products-panel"><div class="panel-heading"><div><h2>Recently added shoes</h2><p>Your active products, photos, prices and available sizes.</p></div><span class="panel-badge">{{ catalogue_products_count }} ACTIVE</span></div>{% url 'partner_catalogue' as catalogue_url %}{% include "core/_dashboard_shoes.html" with catalogue_url=catalogue_url is_admin_dashboard=False %}</section>
+    <section class="welcome-section"><div><span class="eyebrow">YOUR WORKSPACE</span><h1>Hello, {{ user.full_name|default:user.username }}</h1><p>Browse published shoes and available sizes from your catalogue.</p><a class="home-catalogue-cta" href="{% url 'partner_catalogue' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg><span>Browse available shoes</span><svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div><span class="agent-id-badge">{{ user.staff_id|default:"Partner account" }}</span></section>
+    <section class="stats-grid agent-stats">
+        <article class="stat-card"><div class="stat-card-top"><span>SHOES IN STOCK</span><span class="stat-icon" aria-hidden="true">&#9638;</span></div><div class="stat-value">{{ catalogue_products_count }}</div><p>Active products with available sizes.</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>MY SALES</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div><div class="stat-value status-text">Coming soon</div><p>Sales recording is not part of this phase.</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>MY PROFIT TODAY</span><span class="stat-icon" aria-hidden="true">&#9675;</span></div><div class="stat-value status-text">Coming soon</div><p>Partner profit summaries are not part of this phase.</p></article>
+        <article class="stat-card"><div class="stat-card-top"><span>ACCOUNT STATUS</span><span class="stat-icon" aria-hidden="true">&#10003;</span></div><div class="stat-value status-text">Active</div><p>Your account is currently enabled.</p></article>
+    </section>
+    <section class="content-panel agent-welcome-panel dashboard-products-panel">
+        <div class="panel-heading"><div><h2>Shoes available to you</h2><p>Active products with stock and retail prices only.</p></div><span class="panel-badge">{{ catalogue_products_count }} AVAILABLE</span></div>
+        {% url 'partner_catalogue' as catalogue_url %}
+        {% include "core/_dashboard_shoes.html" with catalogue_url=catalogue_url is_admin_dashboard=False %}
+    </section>
 {% endif %}
-<script>
-(function () {
-    window.setTimeout(function () { window.location.reload(); }, 15000);
-})();
-</script>
 {% endblock %}
