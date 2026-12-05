@@ -9,7 +9,9 @@ from django.db.models import Q
 class Sale(models.Model):
     class PaymentMethod(models.TextChoices):
         CASH = "CASH", "Cash"
-        MPESA = "MPESA", "M-Pesa"
+        BUYGOODS = "BUYGOODS", "M-Pesa Buy Goods / Lipa na Bonga"
+        POCHI = "POCHI", "Pochi La Biashara"
+        MPESA = "MPESA", "M-Pesa STK Push"
 
     class Status(models.TextChoices):
         PENDING = "PENDING", "Awaiting payment"
@@ -24,11 +26,7 @@ class Sale(models.Model):
     )
     payment_method = models.CharField(max_length=10, choices=PaymentMethod.choices)
     mpesa_reference = models.CharField(max_length=40, blank=True)
-    status = models.CharField(
-        max_length=10,
-        choices=Status.choices,
-        default=Status.COMPLETE,
-    )
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.COMPLETE)
     total_amount = models.DecimalField(
         max_digits=12,
         decimal_places=2,
@@ -39,10 +37,7 @@ class Sale(models.Model):
     class Meta:
         ordering = ["-created_at", "-id"]
         constraints = [
-            models.CheckConstraint(
-                condition=Q(total_amount__gte=0),
-                name="sale_total_nonnegative",
-            ),
+            models.CheckConstraint(condition=Q(total_amount__gte=0), name="sale_total_nonnegative"),
             models.UniqueConstraint(
                 fields=["mpesa_reference"],
                 condition=~Q(mpesa_reference=""),
@@ -68,34 +63,16 @@ class SaleItem(models.Model):
     size = models.CharField(max_length=20)
     colour = models.CharField(max_length=50)
     quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
-    unit_price = models.DecimalField(
-        max_digits=12,
-        decimal_places=2,
-        validators=[MinValueValidator(Decimal("0.00"))],
-    )
-    # Immutable financial values captured when the sale is recorded.
-    cost_price_snapshot = models.DecimalField(
-        max_digits=12, decimal_places=2, default=Decimal("0.00")
-    )
-    commission_rate_snapshot = models.DecimalField(
-        max_digits=5, decimal_places=2, default=Decimal("20.00")
-    )
+    unit_price = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
+    cost_price_snapshot = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    commission_rate_snapshot = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("20.00"))
 
     class Meta:
         ordering = ["id"]
         constraints = [
-            models.CheckConstraint(
-                condition=Q(quantity__gte=1),
-                name="sale_item_quantity_positive",
-            ),
-            models.CheckConstraint(
-                condition=Q(unit_price__gte=0),
-                name="sale_item_unit_price_nonnegative",
-            ),
-            models.CheckConstraint(
-                condition=Q(cost_price_snapshot__gte=0),
-                name="sale_item_cost_snapshot_nonnegative",
-            ),
+            models.CheckConstraint(condition=Q(quantity__gte=1), name="sale_item_quantity_positive"),
+            models.CheckConstraint(condition=Q(unit_price__gte=0), name="sale_item_unit_price_nonnegative"),
+            models.CheckConstraint(condition=Q(cost_price_snapshot__gte=0), name="sale_item_cost_snapshot_nonnegative"),
             models.CheckConstraint(
                 condition=Q(commission_rate_snapshot__gte=0) & Q(commission_rate_snapshot__lte=100),
                 name="sale_item_commission_rate_valid",
