@@ -26,6 +26,9 @@
                 <a href="{% url 'admin_dashboard' %}" class="nav-link {% if route == 'admin_dashboard' %}active{% endif %}" {% if route == 'admin_dashboard' %}aria-current="page"{% endif %}>
                     <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg></span><span>Dashboard</span>
                 </a>
+                <a href="{% url 'business_summary_admin' %}" class="nav-link {% if route == 'business_summary_admin' %}active{% endif %}" {% if route == 'business_summary_admin' %}aria-current="page"{% endif %}>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/></svg></span><span>Business Summary</span>
+                </a>
                 <div class="nav-section-label">BUSINESS MANAGEMENT</div>
                 <a href="{% url 'product_list' %}" class="nav-link catalogue-nav-link {% if route == 'product_list' or route == 'product_create' or route == 'product_edit' or route == 'product_restore' %}active{% endif %}" {% if route == 'product_list' or route == 'product_create' or route == 'product_edit' or route == 'product_restore' %}aria-current="page"{% endif %}>
                     <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7 12 3l9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><span>Products</span>
@@ -44,6 +47,9 @@
             {% else %}
                 <a href="{% url 'agent_dashboard' %}" class="nav-link {% if route == 'agent_dashboard' %}active{% endif %}" {% if route == 'agent_dashboard' %}aria-current="page"{% endif %}>
                     <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Dashboard</span>
+                </a>
+                <a href="{% url 'business_summary_partner' %}" class="nav-link {% if route == 'business_summary_partner' %}active{% endif %}" {% if route == 'business_summary_partner' %}aria-current="page"{% endif %}>
+                    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/></svg></span><span>Business Summary</span>
                 </a>
                 <div class="nav-section-label">BUSINESS MANAGEMENT</div>
                 <a href="{% url 'partner_catalogue' %}" class="nav-link catalogue-nav-link {% if route == 'partner_catalogue' %}active{% endif %}" {% if route == 'partner_catalogue' %}aria-current="page"{% endif %}>
