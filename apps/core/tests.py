@@ -74,7 +74,25 @@ class DashboardAccessTests(TestCase):
         response = self.client.get(reverse("agent_dashboard"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "YOUR PERFORMANCE")
+        self.assertContains(response, "YOUR WORKSPACE")
+
+
+    def test_admin_sales_card_contains_analytics_and_other_coming_soon_cards_remain(self):
+        self.client.force_login(self.admin_user)
+        response = self.client.get(reverse("admin_dashboard"))
+        self.assertContains(response, "SALES PERFORMANCE")
+        self.assertContains(response, "Business sales overview")
+        self.assertContains(response, "Best-selling shoes")
+        self.assertContains(response, "Low-stock alerts")
+        self.assertContains(response, "Coming soon")
+        self.assertContains(response, "Products")
+
+    def test_partner_sales_and_profit_cards_remain_coming_soon(self):
+        self.client.force_login(self.agent_user)
+        response = self.client.get(reverse("agent_dashboard"))
+        self.assertContains(response, "MY SALES")
+        self.assertContains(response, "MY PROFIT TODAY")
+        self.assertContains(response, "Coming soon")
 
     def test_anonymous_user_cannot_open_admin_dashboard(self):
         response = self.client.get(reverse("admin_dashboard"))
