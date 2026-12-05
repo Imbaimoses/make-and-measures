@@ -1,15 +1,43 @@
 import django.core.validators
 import django.db.models.deletion
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from django.conf import settings
 from django.db import migrations, models
+
+
+
+def backfill_completed_sale_commissions(apps, schema_editor):
+    Sale = apps.get_model("sales", "Sale")
+    SaleItem = apps.get_model("sales", "SaleItem")
+    PartnerCommission = apps.get_model("commissions", "PartnerCommission")
+    for sale in Sale.objects.filter(status="COMPLETE").iterator():
+        for item in SaleItem.objects.filter(sale_id=sale.pk).iterator():
+            gross_profit = max(
+                Decimal("0.00"),
+                (item.unit_price - item.cost_price_snapshot) * item.quantity,
+            )
+            amount = (gross_profit * item.commission_rate_snapshot / Decimal("100")).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+            PartnerCommission.objects.get_or_create(
+                sale_item_id=item.pk,
+                defaults={
+                    "partner_id": sale.seller_id,
+                    "rate_percent": item.commission_rate_snapshot,
+                    "cost_price": item.cost_price_snapshot,
+                    "selling_price": item.unit_price,
+                    "quantity": item.quantity,
+                    "gross_profit": gross_profit,
+                    "amount_earned": amount,
+                },
+            )
 
 
 class Migration(migrations.Migration):
     initial = True
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ("sales", "0003_remove_sale_sale_payment_reference_matches_method_and_more"),
+        ("sales", "0004_saleitem_financial_snapshots"),
     ]
     operations = [
         migrations.CreateModel(
@@ -52,4 +80,5 @@ class Migration(migrations.Migration):
             options={"ordering": ["-paid_at", "-id"]},
         ),
         migrations.AddConstraint(model_name="commissionpayout", constraint=models.CheckConstraint(condition=models.Q(("amount__gt", 0)), name="commission_payout_positive")),
+        migrations.RunPython(backfill_completed_sale_commissions, migrations.RunPython.noop),
     ]
