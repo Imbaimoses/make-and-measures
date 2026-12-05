@@ -34,6 +34,11 @@
                     <div class="comparison-row"><div><span>Month on month</span><small>Previous: KSh {{ revenue_previous_month|floatformat:2 }} · {% if month_growth_percent != None %}{{ month_growth_percent }}%{% else %}No prior comparison{% endif %}</small></div><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
                     <div class="comparison-row"><div><span>Pairs sold today</span><small>{{ pairs_week }} pairs sold this week</small></div><strong>{{ pairs_today }}</strong></div>
                     <div class="comparison-row"><div><span>Pairs sold this month</span><small>Completed sales only</small></div><strong>{{ pairs_month }}</strong></div>
+                    <div class="insight-list"><h3>Best-selling shoes</h3>{% for product in best_selling_products %}<div class="insight-line"><span>{{ product.name }} <small>{{ product.units }} pairs</small></span><strong>KSh {{ product.revenue|floatformat:2 }}</strong></div>{% empty %}<p class="insight-empty">Completed sales will populate this list.</p>{% endfor %}</div>
+                    <div class="insight-list"><h3>Top shoe sizes</h3>{% for size, units in top_sizes %}<div class="insight-line"><span>Size {{ size }}</span><strong>{{ units }} pairs</strong></div>{% empty %}<p class="insight-empty">No size sales recorded yet.</p>{% endfor %}</div>
+                    <div class="insight-list"><h3>Slow-moving products</h3>{% for product in slow_moving_products %}<div class="insight-line"><span>{{ product }}</span><small>No completed sale in 30 days</small></div>{% empty %}<p class="insight-empty">No slow-moving products identified.</p>{% endfor %}</div>
+                    <div class="insight-list"><h3>Low-stock alerts</h3>{% for variant in low_stock_variants %}<div class="insight-line"><span>{{ variant.product.name }} · Size {{ variant.size }}</span><strong>{{ variant.stock_quantity }} left</strong></div>{% empty %}<p class="insight-empty">No low-stock variants identified.</p>{% endfor %}</div>
+                    <p class="stock-ageing-note">{{ stock_ageing_note }}</p>
                     <a class="panel-action" href="{% url 'admin_sales' %}">Open sales workspace →</a>
                 </div>
             </div>
