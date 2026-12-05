@@ -237,7 +237,6 @@ def admin_dashboard(request):
                 is_active=True, is_archived=False
             ).count(),
             "dashboard_products": dashboard_products,
-            **_financial_dashboard_context(request.user, is_admin=True),
         },
     )
 
@@ -265,6 +264,31 @@ def agent_dashboard(request):
         {
             "catalogue_products_count": available_products.count(),
             "dashboard_products": dashboard_products,
+        },
+    )
+
+
+@never_cache
+@role_required("ADMIN")
+def admin_business_summary(request):
+    return render(
+        request,
+        "core/business_summary.html",
+        {
+            "is_admin_summary": True,
+            **_financial_dashboard_context(request.user, is_admin=True),
+        },
+    )
+
+
+@never_cache
+@role_required("AGENT")
+def agent_business_summary(request):
+    return render(
+        request,
+        "core/business_summary.html",
+        {
+            "is_admin_summary": False,
             **_financial_dashboard_context(request.user, is_admin=False),
         },
     )
