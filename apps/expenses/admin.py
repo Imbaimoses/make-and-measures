@@ -1,9 +1,10 @@
 from django.contrib import admin
 
+from apps.accounts.admin import make_measures_admin_site
 from .models import Expense
 
 
-@admin.register(Expense)
+@admin.register(Expense, site=make_measures_admin_site)
 class ExpenseAdmin(admin.ModelAdmin):
     list_display = ("expense_date", "category", "description", "amount", "vendor_or_recipient", "recorded_by")
     list_filter = ("category", "expense_date")
