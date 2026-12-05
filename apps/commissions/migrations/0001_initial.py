@@ -7,6 +7,8 @@ from django.db import migrations, models
 
 
 def backfill_completed_sale_commissions(apps, schema_editor):
+    CommissionSettings = apps.get_model("commissions", "CommissionSettings")
+    CommissionSettings.objects.get_or_create(pk=1, defaults={"rate_percent": Decimal("20.00")})
     Sale = apps.get_model("sales", "Sale")
     SaleItem = apps.get_model("sales", "SaleItem")
     PartnerCommission = apps.get_model("commissions", "PartnerCommission")
