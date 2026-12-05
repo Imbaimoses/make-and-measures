@@ -24,6 +24,7 @@ class ProductFormValidationTests(TestCase):
         form = ProductVariantForm(data={"size": "42", "stock_quantity": "3"})
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data["colour"], "Standard")
+        self.assertIsNone(form.cleaned_data["variant_sku"])
 
     def test_negative_cost_or_selling_price_is_rejected(self):
         for field in ("cost_price", "selling_price"):
