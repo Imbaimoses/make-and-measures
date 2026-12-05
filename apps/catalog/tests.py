@@ -10,7 +10,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.accounts.models import User
-from .forms import ProductForm
+from .forms import ProductForm, ProductVariantForm
 from .models import Product, ProductVariant
 
 
@@ -19,6 +19,11 @@ class ProductFormValidationTests(TestCase):
         values = {"name": "Court Shoe", "sku": "COURT-001", "category": "FORMAL", "description": "", "cost_price": "45.00", "selling_price": "80.00", "previous_price": ""}
         values.update(updates)
         return values
+
+    def test_variant_upload_needs_only_size_and_quantity(self):
+        form = ProductVariantForm(data={"size": "42", "stock_quantity": "3"})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["colour"], "Standard")
 
     def test_negative_cost_or_selling_price_is_rejected(self):
         for field in ("cost_price", "selling_price"):
