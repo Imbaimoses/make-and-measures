@@ -3,7 +3,7 @@ from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import F, Prefetch, Q, Sum
+from django.db.models import Prefetch, Q, Sum
 from django.utils import timezone
 from datetime import timedelta
 from decimal import Decimal
@@ -54,9 +54,6 @@ def _financial_dashboard_context(user, is_admin):
     revenue_month = _sum_amount(sales.filter(created_at__date__gte=month_start, created_at__date__lte=today), "total_amount")
     revenue_previous_month = _sum_amount(sales.filter(created_at__date__gte=previous_month_start, created_at__date__lte=previous_month_end), "total_amount")
 
-    cost_today = _sum_amount(items.filter(sale__created_at__date=today), "cost_price_snapshot")
-    cost_week = _sum_amount(items.filter(sale__created_at__date__gte=week_start, sale__created_at__date__lte=today), "cost_price_snapshot")
-    cost_month = _sum_amount(items.filter(sale__created_at__date__gte=month_start, sale__created_at__date__lte=today), "cost_price_snapshot")
     # Multiply unit cost by quantity in Python so the values remain portable across database engines.
     def item_cost(queryset):
         return sum((row.cost_price_snapshot * row.quantity for row in queryset), Decimal("0.00"))
@@ -88,7 +85,15 @@ def _financial_dashboard_context(user, is_admin):
 
     def pairs(queryset):
         return sum(queryset.values_list("quantity", flat=True))
+
+    def growth_percent(current, previous):
+        if not previous:
+            return None
+        return ((current - previous) * Decimal("100") / previous).quantize(Decimal("0.1"))
+
     context = {
+        "week_growth_percent": growth_percent(revenue_week, revenue_previous_week),
+        "month_growth_percent": growth_percent(revenue_month, revenue_previous_month),
         "revenue_today": revenue_today, "revenue_week": revenue_week,
         "revenue_previous_week": revenue_previous_week, "revenue_month": revenue_month,
         "revenue_previous_month": revenue_previous_month,
