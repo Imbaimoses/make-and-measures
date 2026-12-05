@@ -1039,3 +1039,18 @@ input {
 .dark-workspace .performance-table td:last-child{color:var(--mm-yellow)}
 .dark-workspace .performance-table th{color:var(--mm-muted)}
 .dark-workspace .stock-ageing-note{color:var(--mm-muted);background:#0b1017}
+
+
+/* Refined layered blacks: deep page, soft-black navigation and charcoal content. */
+.dark-workspace{--mm-black:#090c11;--mm-panel:#151b23;--mm-panel-raised:#1b232d}
+.dark-workspace .app-body,.dark-workspace .main-shell{background:#090c11}
+.dark-workspace .dashboard-content{background:linear-gradient(145deg,#0c1016 0%,#10151c 52%,#0b0f15 100%)}
+.dark-workspace .sidebar{background:linear-gradient(180deg,#080a0e 0%,#0d1117 58%,#090c11 100%)}
+.dark-workspace .topbar{background:rgba(11,15,21,.96)}
+.dark-workspace .content-panel,.dark-workspace .stat-card,
+.dark-workspace .performance-card,.dark-workspace .performance-panel,
+.dark-workspace .summary-period-card{background:linear-gradient(145deg,#171e27 0%,#121820 100%)}
+.dark-workspace .content-panel,.dark-workspace .performance-panel,
+.dark-workspace .summary-period-card{border-color:rgba(255,255,255,.085)}
+.dark-workspace .stat-card{border-color:rgba(255,255,255,.1)}
+.dark-workspace .dashboard-content .workspace-messages{color:var(--mm-text)}
