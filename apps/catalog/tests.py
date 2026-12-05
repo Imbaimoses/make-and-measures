@@ -160,15 +160,17 @@ class CatalogueAccessAndActionsTests(TestCase):
         self.client.force_login(self.admin)
         response = self.client.post(reverse("product_create"), {
             "name": "Court Shoe", "sku": "COURT-010", "category": "FORMAL", "description": "", "cost_price": "40.00", "selling_price": "75.00", "previous_price": "85.00",
-            "variants-TOTAL_FORMS": "2", "variants-INITIAL_FORMS": "0", "variants-MIN_NUM_FORMS": "0", "variants-MAX_NUM_FORMS": "1000",
+            "variants-TOTAL_FORMS": "3", "variants-INITIAL_FORMS": "0", "variants-MIN_NUM_FORMS": "0", "variants-MAX_NUM_FORMS": "1000",
             "variants-0-size": "41", "variants-0-colour": "Navy", "variants-0-variant_sku": "COURT-010-41-NAV", "variants-0-stock_quantity": "2",
             "variants-1-size": "42", "variants-1-colour": "Navy", "variants-1-variant_sku": "COURT-010-42-NAV", "variants-1-stock_quantity": "3",
+            "variants-2-size": "43", "variants-2-colour": "Navy", "variants-2-variant_sku": "COURT-010-43-NAV", "variants-2-stock_quantity": "4",
         })
         self.assertRedirects(response, reverse("product_list"))
         created = Product.objects.get(sku="COURT-010")
-        self.assertEqual(created.variants.count(), 2)
+        self.assertEqual(created.variants.count(), 3)
         self.assertEqual(created.variants.get(size="41").stock_quantity, 2)
         self.assertEqual(created.variants.get(size="42").stock_quantity, 3)
+        self.assertEqual(created.variants.get(size="43").stock_quantity, 4)
 
     def test_uploaded_product_photo_is_saved_and_referenced_by_partner_catalogue(self):
         image_buffer = BytesIO()
