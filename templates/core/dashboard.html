@@ -25,42 +25,7 @@
     <section class="welcome-section"><div><span class="eyebrow">YOUR WORKSPACE</span><h1>Hello, {{ user.full_name|default:user.username }}</h1><p>Browse published shoes and available sizes from your catalogue.</p><a class="home-catalogue-cta" href="{% url 'partner_catalogue' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15c3 0 5-2 6-5l4 3c2 1 4 2 8 2v5H3z"/><path d="m9 10 2-3 3 3M3 17h18"/></svg><span>Browse available shoes</span><svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div><span class="agent-id-badge">{{ user.staff_id|default:"Partner account" }}</span></section>
     <section class="stats-grid agent-stats">
         <article class="stat-card"><div class="stat-card-top"><span>SHOES IN STOCK</span><span class="stat-icon" aria-hidden="true">&#9638;</span></div><div class="stat-value">{{ catalogue_products_count }}</div><p>Active products with available sizes.</p></article>
-        <article class="stat-card sales-insights-card partner-summary-card" id="sales-coming-soon-card">
-            <div class="stat-card-top"><span>MY BUSINESS SUMMARY</span><span class="stat-icon" aria-hidden="true">&#8594;</span></div>
-            <div class="sales-insights-heading"><div><h2>My sales and profit</h2><p>Your completed sales and personal earnings.</p></div><span class="live-indicator"><i></i> LIVE SUMMARY</span></div>
-            <div class="partner-total-profit"><span>MY TOTAL PROFIT</span><strong>KSh {{ my_total_profit|floatformat:2 }}</strong><small>Your accumulated earnings from completed sales.</small></div>
-            <div class="summary-period-grid partner-period-grid">
-                <section class="summary-period-card">
-                    <h3>Today</h3>
-                    <div class="summary-metric-row"><span>My sales</span><strong>KSh {{ revenue_today|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row summary-partner-profit"><span>My profit today</span><strong>KSh {{ my_profit_today|floatformat:2 }}</strong></div>
-                </section>
-                <section class="summary-period-card">
-                    <h3>This week</h3>
-                    <div class="summary-metric-row"><span>My sales</span><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row summary-partner-profit"><span>My profit this week</span><strong>KSh {{ my_profit_week|floatformat:2 }}</strong></div>
-                </section>
-                <section class="summary-period-card">
-                    <h3>This month</h3>
-                    <div class="summary-metric-row"><span>My sales</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
-                    <div class="summary-metric-row summary-partner-profit"><span>My profit this month</span><strong>KSh {{ my_profit_month|floatformat:2 }}</strong></div>
-                </section>
-            </div>
-            <div class="sales-insights-lower partner-summary-lower">
-                <div class="sales-insights-chart">
-                    <div class="performance-panel-heading"><div><h3>My sales trend</h3><p>Your revenue over the last seven days</p></div></div>
-                    <div class="sales-bars">{% for point in sales_trend %}<div class="sales-bar-column"><strong>KSh {{ point.amount|floatformat:0 }}</strong><div class="sales-bar-track"><i style="height:{{ point.bar_width }}%"></i></div><span>{{ point.date|date:"D" }}</span></div>{% endfor %}</div>
-                    <div class="best-day-line"><span>My highest sales day</span><strong>{{ best_sales_day.date|date:"D, d M" }} · KSh {{ best_sales_day.amount|floatformat:2 }}</strong></div>
-                </div>
-                <div class="sales-insights-periods">
-                    <h3>My sales details</h3>
-                    <div class="comparison-row"><div><span>Pairs sold today</span><small>{{ pairs_week }} pairs sold this week</small></div><strong>{{ pairs_today }}</strong></div>
-                    <div class="comparison-row"><div><span>Pairs sold this month</span><small>Completed sales only</small></div><strong>{{ pairs_month }}</strong></div>
-                    <div class="insight-list"><h3>My best-selling shoes</h3>{% for product in best_selling_products %}<div class="insight-line"><span>{{ product.name }} <small>{{ product.units }} pairs</small></span><strong>KSh {{ product.revenue|floatformat:2 }}</strong></div>{% empty %}<p class="insight-empty">Your completed sales will appear here.</p>{% endfor %}</div>
-                    <div class="insight-list"><h3>My top shoe sizes</h3>{% for size, units in top_sizes %}<div class="insight-line"><span>Size {{ size }}</span><strong>{{ units }} pairs</strong></div>{% empty %}<p class="insight-empty">Your size sales will appear here.</p>{% endfor %}</div>
-                </div>
-            </div>
-        </article>
+        
         <article class="stat-card"><div class="stat-card-top"><span>ACCOUNT STATUS</span><span class="stat-icon" aria-hidden="true">&#10003;</span></div><div class="stat-value status-text">Active</div><p>Your account is currently enabled.</p></article>
     </section>
     <section class="content-panel agent-welcome-panel dashboard-products-panel">
