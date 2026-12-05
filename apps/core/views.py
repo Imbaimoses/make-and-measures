@@ -77,11 +77,25 @@ def _financial_dashboard_context(user, is_admin):
     trend = []
     for offset in range(6, -1, -1):
         day = today - timedelta(days=offset)
-        trend.append({"date": day, "amount": _sum_amount(sales.filter(created_at__date=day), "total_amount")})
+        day_sales = sales.filter(created_at__date=day)
+        day_revenue = _sum_amount(day_sales, "total_amount")
+        day_cost = item_cost(items.filter(sale__created_at__date=day))
+        day_gross = day_revenue - day_cost
+        day_partner = _sum_amount(commissions.filter(earned_at__date=day), "amount_earned")
+        day_expense = _sum_amount(expenses.filter(expense_date=day), "amount")
+        trend.append({
+            "date": day,
+            "amount": day_revenue,
+            "gross_profit": day_gross,
+            "partner_profit": day_partner,
+            "expenses": day_expense,
+            "net_profit": day_gross - day_partner - day_expense,
+        })
     peak = max(trend, key=lambda point: point["amount"], default={"date": today, "amount": Decimal("0.00")})
     max_trend = max((point["amount"] for point in trend), default=Decimal("0.00")) or Decimal("1.00")
     for point in trend:
-        point["bar_width"] = int(point["amount"] * 100 / max_trend)
+        for key in ("amount", "gross_profit", "partner_profit", "expenses", "net_profit"):
+            point[f"{key}_width"] = min(100, int(abs(point[key]) * 100 / max_trend))
 
     def pairs(queryset):
         return sum(queryset.values_list("quantity", flat=True))
@@ -109,19 +123,53 @@ def _financial_dashboard_context(user, is_admin):
         .values_list("product_name", flat=True)
         .distinct()
     )
-    slow_moving_products = list(
-        Product.objects.filter(is_active=True, is_archived=False)
-        .exclude(name__in=recent_product_names)
-        .values_list("name", flat=True)[:5]
+    all_sold_product_names = set(items.values_list("product_name", flat=True).distinct())
+    stock_attention_products = []
+    for product in Product.objects.filter(is_active=True, is_archived=False):
+        age_days = max(0, (today - timezone.localtime(product.created_at).date()).days)
+        if product.name not in all_sold_product_names:
+            if age_days > 7:
+                stock_attention_products.append({
+                    "name": product.name, "severity": "danger",
+                    "message": f"Never sold · listed {age_days} days ago",
+                })
+            elif age_days >= 4:
+                stock_attention_products.append({
+                    "name": product.name, "severity": "warning",
+                    "message": f"Not sold yet · listed {age_days} days ago",
+                })
+        elif product.name not in recent_product_names:
+            stock_attention_products.append({
+                "name": product.name, "severity": "warning",
+                "message": "No completed sale in 30 days",
+            })
+    stock_attention_products.sort(
+        key=lambda row: (0 if row["severity"] == "danger" else 1, row["name"].casefold())
     )
+    stock_attention_products = stock_attention_products[:8]
     low_stock_variants = list(
         ProductVariant.objects.filter(
             is_active=True,
             product__is_active=True,
             product__is_archived=False,
             stock_quantity__lte=2,
-        ).select_related("product").order_by("stock_quantity")[:6]
+        ).select_related("product").order_by("stock_quantity")[:8]
     )
+
+    def expense_status(expense, gross):
+        if expense <= 0:
+            return "good"
+        if gross <= 0 or expense >= gross * Decimal("0.50"):
+            return "danger"
+        if expense >= gross * Decimal("0.25"):
+            return "warning"
+        return "good"
+
+    expense_statuses = {
+        "today": expense_status(expense_today, gross_today),
+        "week": expense_status(expense_week, gross_week),
+        "month": expense_status(expense_month, gross_month),
+    }
 
     context = {
         "week_growth_percent": growth_percent(revenue_week, revenue_previous_week),
@@ -152,8 +200,9 @@ def _financial_dashboard_context(user, is_admin):
         "sales_trend": trend, "best_sales_day": peak,
         "best_selling_products": best_selling_products,
         "top_sizes": top_sizes,
-        "slow_moving_products": slow_moving_products,
+        "stock_attention_products": stock_attention_products,
         "low_stock_variants": low_stock_variants,
+        "expense_statuses": expense_statuses,
         "stock_ageing_note": "Stock receipt dates are not yet recorded, so accurate stock-ageing figures are not available.",
         "recent_sales": sales.select_related("seller").prefetch_related("items").order_by("-created_at")[:5],
         "dashboard_refreshed_at": timezone.now(),
