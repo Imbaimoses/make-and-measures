@@ -130,6 +130,15 @@ def _financial_dashboard_context(user, is_admin):
         "revenue_previous_week": revenue_previous_week, "revenue_month": revenue_month,
         "revenue_previous_month": revenue_previous_month,
         "gross_profit_today": gross_today, "gross_profit_week": gross_week, "gross_profit_month": gross_month,
+        # Role-specific display names keep the dashboard language clear while
+        # retaining the existing ledger calculations and payout reporting.
+        "partner_profit_today": commission_today,
+        "partner_profit_week": commission_week,
+        "partner_profit_month": commission_month,
+        "my_profit_today": commission_today,
+        "my_profit_week": commission_week,
+        "my_profit_month": commission_month,
+        "my_total_profit": commission_total,
         "commission_today": commission_today, "commission_week": commission_week, "commission_month": commission_month,
         "commission_total": commission_total, "commission_paid": commission_paid,
         "commission_outstanding": commission_outstanding,
