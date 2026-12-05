@@ -1,4 +1,6 @@
 {% extends "core/workspace_base.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/shoe-display.css' %}?v=1">{% endblock %}
 
 {% block title %}Dashboard{% endblock %}
 {% block content %}
