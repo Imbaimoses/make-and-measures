@@ -28,4 +28,12 @@ class Migration(migrations.Migration):
             field=models.DecimalField(decimal_places=2, default=Decimal("20.00"), max_digits=5),
         ),
         migrations.RunPython(populate_cost_snapshots, migrations.RunPython.noop),
+        migrations.AddConstraint(
+            model_name="saleitem",
+            constraint=models.CheckConstraint(condition=models.Q(("cost_price_snapshot__gte", 0)), name="sale_item_cost_snapshot_nonnegative"),
+        ),
+        migrations.AddConstraint(
+            model_name="saleitem",
+            constraint=models.CheckConstraint(condition=models.Q(("commission_rate_snapshot__gte", 0), ("commission_rate_snapshot__lte", 100)), name="sale_item_commission_rate_valid"),
+        ),
     ]
