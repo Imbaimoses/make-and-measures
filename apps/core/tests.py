@@ -1,4 +1,5 @@
 from decimal import Decimal
+from datetime import timedelta
 
 from django.test import TestCase
 from django.utils import timezone
@@ -340,6 +341,55 @@ class LiveDashboardFinanceTests(TestCase):
         self.assertEqual(response.context["partner_profit_today"], Decimal("20.00"))
         self.assertEqual(response.context["expense_today"], Decimal("30.00"))
         self.assertEqual(response.context["net_profit_today"], Decimal("50.00"))
+
+
+    def test_admin_financial_trend_includes_daily_profit_and_expense_series(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("business_summary_admin"))
+        self.assertEqual(response.status_code, 200)
+        today_point = response.context["sales_trend"][-1]
+        self.assertEqual(today_point["amount"], Decimal("400.00"))
+        self.assertEqual(today_point["gross_profit"], Decimal("100.00"))
+        self.assertEqual(today_point["partner_profit"], Decimal("20.00"))
+        self.assertEqual(today_point["expenses"], Decimal("30.00"))
+        self.assertEqual(today_point["net_profit"], Decimal("50.00"))
+        self.assertEqual(response.context["expense_statuses"]["today"], "warning")
+
+    def test_admin_marks_never_sold_product_older_than_one_week_as_danger(self):
+        product = Product.objects.create(
+            name="Unsold Danger Shoe",
+            sku="FIN-UNSOLD-DANGER",
+            category="CASUAL",
+            cost_price=Decimal("500.00"),
+            selling_price=Decimal("900.00"),
+        )
+        Product.objects.filter(pk=product.pk).update(
+            created_at=timezone.now() - timedelta(days=9)
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("business_summary_admin"))
+        alerts = response.context["stock_attention_products"]
+        alert = next(row for row in alerts if row["name"] == "Unsold Danger Shoe")
+        self.assertEqual(alert["severity"], "danger")
+        self.assertIn("Never sold", alert["message"])
+
+    def test_admin_marks_recent_never_sold_product_as_warning(self):
+        product = Product.objects.create(
+            name="Unsold Watch Shoe",
+            sku="FIN-UNSOLD-WATCH",
+            category="CASUAL",
+            cost_price=Decimal("500.00"),
+            selling_price=Decimal("900.00"),
+        )
+        Product.objects.filter(pk=product.pk).update(
+            created_at=timezone.now() - timedelta(days=5)
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("business_summary_admin"))
+        alerts = response.context["stock_attention_products"]
+        alert = next(row for row in alerts if row["name"] == "Unsold Watch Shoe")
+        self.assertEqual(alert["severity"], "warning")
+
 
     def test_partner_dashboard_shows_only_their_sales_and_earned_commission(self):
         self.client.force_login(self.partner)
