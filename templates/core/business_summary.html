@@ -89,7 +89,7 @@
             <div class="business-section-heading"><div><h2>Stock attention</h2><p>Items that may need management attention.</p></div></div>
             <h3 class="business-list-label">Sales &amp; stock risks</h3>
             {% for product in stock_attention_products %}<div class="business-list-row stock-alert-{{ product.severity }}"><span>{{ product.name }}<small>{{ product.message }}</small></span><strong>{% if product.severity == "danger" %}DANGER{% else %}WATCH{% endif %}</strong></div>{% empty %}<p class="insight-empty">No ageing or unsold products need attention.</p>{% endfor %}
-            <h3 class="business-list-label">Stock availability</h3>
+            <h3 class="business-list-label">Low-stock alerts</h3>
             {% for variant in low_stock_variants %}<div class="business-list-row {% if variant.stock_quantity == 0 %}stock-alert-danger{% else %}stock-alert-warning{% endif %}"><span>{{ variant.product.name }} · Size {{ variant.size }}</span><strong>{% if variant.stock_quantity == 0 %}OUT OF STOCK{% else %}{{ variant.stock_quantity }} left{% endif %}</strong></div>{% empty %}<p class="insight-empty">No low-stock variants identified.</p>{% endfor %}
             <p class="stock-alert-key"><span>Yellow: healthy</span><span>Orange: watch</span><span>Red: danger</span></p>
             <p class="stock-ageing-note">{{ stock_ageing_note }}</p>
