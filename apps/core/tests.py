@@ -154,7 +154,7 @@ class DashboardAccessTests(TestCase):
         self.assertContains(response, "Dashboard Test Shoe")
         self.assertContains(response, "1200.00")
         self.assertContains(response, "2500.00")
-        self.assertContains(response, "3 in stock")
+        self.assertContains(response, "3 pairs")
 
     def test_partner_dashboard_displays_only_active_in_stock_shoes_and_hides_cost(self):
         available = Product.objects.create(
