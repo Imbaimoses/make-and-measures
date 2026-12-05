@@ -3,19 +3,111 @@ from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Prefetch, Q
+from django.db.models import F, Prefetch, Q, Sum
+from django.utils import timezone
+from datetime import timedelta
+from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import User
 from apps.catalog.models import Product, ProductVariant
+from apps.sales.models import Sale, SaleItem
+from apps.commissions.models import PartnerCommission, CommissionPayout
+from apps.expenses.models import Expense
 from apps.accounts.forms import (
     AgentCreateForm,
     AgentEditForm,
     AgentPasswordForm,
 )
 from .decorators import role_required
+
+
+
+def _sum_amount(queryset, field):
+    return queryset.aggregate(total=Sum(field))["total"] or Decimal("0.00")
+
+
+def _financial_dashboard_context(user, is_admin):
+    today = timezone.localdate()
+    week_start = today - timedelta(days=today.weekday())
+    previous_week_start = week_start - timedelta(days=7)
+    previous_week_end = week_start - timedelta(days=1)
+    month_start = today.replace(day=1)
+    previous_month_start = month_start.replace(year=month_start.year - 1, month=12) if month_start.month == 1 else month_start.replace(month=month_start.month - 1)
+    previous_month_end = month_start - timedelta(days=1)
+
+    sales = Sale.objects.filter(status=Sale.Status.COMPLETE)
+    if not is_admin:
+        sales = sales.filter(seller=user)
+    items = SaleItem.objects.filter(sale__in=sales)
+    commissions = PartnerCommission.objects.all()
+    payouts = CommissionPayout.objects.all()
+    if not is_admin:
+        commissions = commissions.filter(partner=user)
+        payouts = payouts.filter(partner=user)
+
+    revenue_today = _sum_amount(sales.filter(created_at__date=today), "total_amount")
+    revenue_week = _sum_amount(sales.filter(created_at__date__gte=week_start, created_at__date__lte=today), "total_amount")
+    revenue_previous_week = _sum_amount(sales.filter(created_at__date__gte=previous_week_start, created_at__date__lte=previous_week_end), "total_amount")
+    revenue_month = _sum_amount(sales.filter(created_at__date__gte=month_start, created_at__date__lte=today), "total_amount")
+    revenue_previous_month = _sum_amount(sales.filter(created_at__date__gte=previous_month_start, created_at__date__lte=previous_month_end), "total_amount")
+
+    cost_today = _sum_amount(items.filter(sale__created_at__date=today), "cost_price_snapshot")
+    cost_week = _sum_amount(items.filter(sale__created_at__date__gte=week_start, sale__created_at__date__lte=today), "cost_price_snapshot")
+    cost_month = _sum_amount(items.filter(sale__created_at__date__gte=month_start, sale__created_at__date__lte=today), "cost_price_snapshot")
+    # Multiply unit cost by quantity in Python so the values remain portable across database engines.
+    def item_cost(queryset):
+        return sum((row.cost_price_snapshot * row.quantity for row in queryset), Decimal("0.00"))
+    cost_today = item_cost(items.filter(sale__created_at__date=today))
+    cost_week = item_cost(items.filter(sale__created_at__date__gte=week_start, sale__created_at__date__lte=today))
+    cost_month = item_cost(items.filter(sale__created_at__date__gte=month_start, sale__created_at__date__lte=today))
+    gross_today, gross_week, gross_month = revenue_today - cost_today, revenue_week - cost_week, revenue_month - cost_month
+
+    commission_today = _sum_amount(commissions.filter(earned_at__date=today), "amount_earned")
+    commission_week = _sum_amount(commissions.filter(earned_at__date__gte=week_start, earned_at__date__lte=today), "amount_earned")
+    commission_month = _sum_amount(commissions.filter(earned_at__date__gte=month_start, earned_at__date__lte=today), "amount_earned")
+    commission_total = _sum_amount(commissions, "amount_earned")
+    commission_paid = _sum_amount(payouts, "amount")
+    commission_outstanding = max(Decimal("0.00"), commission_total - commission_paid)
+
+    expenses = Expense.objects.all() if is_admin else Expense.objects.none()
+    expense_today = _sum_amount(expenses.filter(expense_date=today), "amount")
+    expense_week = _sum_amount(expenses.filter(expense_date__gte=week_start, expense_date__lte=today), "amount")
+    expense_month = _sum_amount(expenses.filter(expense_date__gte=month_start, expense_date__lte=today), "amount")
+
+    trend = []
+    for offset in range(6, -1, -1):
+        day = today - timedelta(days=offset)
+        trend.append({"date": day, "amount": _sum_amount(sales.filter(created_at__date=day), "total_amount")})
+    peak = max(trend, key=lambda point: point["amount"], default={"date": today, "amount": Decimal("0.00")})
+    max_trend = max((point["amount"] for point in trend), default=Decimal("0.00")) or Decimal("1.00")
+    for point in trend:
+        point["bar_width"] = int(point["amount"] * 100 / max_trend)
+
+    def pairs(queryset):
+        return sum(queryset.values_list("quantity", flat=True))
+    context = {
+        "revenue_today": revenue_today, "revenue_week": revenue_week,
+        "revenue_previous_week": revenue_previous_week, "revenue_month": revenue_month,
+        "revenue_previous_month": revenue_previous_month,
+        "gross_profit_today": gross_today, "gross_profit_week": gross_week, "gross_profit_month": gross_month,
+        "commission_today": commission_today, "commission_week": commission_week, "commission_month": commission_month,
+        "commission_total": commission_total, "commission_paid": commission_paid,
+        "commission_outstanding": commission_outstanding,
+        "expense_today": expense_today, "expense_week": expense_week, "expense_month": expense_month,
+        "net_profit_today": gross_today - commission_today - expense_today,
+        "net_profit_week": gross_week - commission_week - expense_week,
+        "net_profit_month": gross_month - commission_month - expense_month,
+        "pairs_today": pairs(items.filter(sale__created_at__date=today)),
+        "pairs_week": pairs(items.filter(sale__created_at__date__gte=week_start, sale__created_at__date__lte=today)),
+        "pairs_month": pairs(items.filter(sale__created_at__date__gte=month_start, sale__created_at__date__lte=today)),
+        "sales_trend": trend, "best_sales_day": peak,
+        "recent_sales": sales.select_related("seller").prefetch_related("items").order_by("-created_at")[:5],
+        "dashboard_refreshed_at": timezone.now(),
+    }
+    return context
 
 
 def dashboard_destination(user):
@@ -94,6 +186,7 @@ def admin_dashboard(request):
                 is_active=True, is_archived=False
             ).count(),
             "dashboard_products": dashboard_products,
+            **_financial_dashboard_context(request.user, is_admin=True),
         },
     )
 
@@ -121,6 +214,7 @@ def agent_dashboard(request):
         {
             "catalogue_products_count": available_products.count(),
             "dashboard_products": dashboard_products,
+            **_financial_dashboard_context(request.user, is_admin=False),
         },
     )
 
