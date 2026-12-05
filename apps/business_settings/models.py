@@ -14,28 +14,22 @@ class BusinessSetting(models.Model):
         ("m/d/Y", "MM/DD/YYYY"),
     ]
 
-    business_name = models.CharField(
-        max_length=150,
-        default="Make & Measures",
-    )
+    business_name = models.CharField(max_length=150, default="Make & Measures")
     contact_phone = models.CharField(max_length=30, blank=True)
     contact_email = models.EmailField(blank=True)
     business_address = models.TextField(blank=True)
 
-    currency = models.CharField(
-        max_length=3,
-        choices=CURRENCY_CHOICES,
-        default="KES",
+    pochi_phone_number = models.CharField(max_length=20, default="0746753018")
+    buy_goods_till_number = models.CharField(max_length=30, default="5273981")
+    payment_qr_sticker = models.FileField(
+        upload_to="payment-stickers/",
+        blank=True,
+        null=True,
     )
-    timezone = models.CharField(
-        max_length=64,
-        default="Africa/Nairobi",
-    )
-    date_format = models.CharField(
-        max_length=10,
-        choices=DATE_FORMAT_CHOICES,
-        default="d/m/Y",
-    )
+
+    currency = models.CharField(max_length=3, choices=CURRENCY_CHOICES, default="KES")
+    timezone = models.CharField(max_length=64, default="Africa/Nairobi")
+    date_format = models.CharField(max_length=10, choices=DATE_FORMAT_CHOICES, default="d/m/Y")
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
