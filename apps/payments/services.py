@@ -167,6 +167,8 @@ def process_stk_callback(payload, checkout_request_id):
         sale.status = Sale.Status.COMPLETE
         sale.mpesa_reference = receipt
         sale.save(update_fields=["status", "mpesa_reference"])
+        from apps.commissions.services import accrue_sale_commissions
+        accrue_sale_commissions(sale.pk)
         return "success"
 
 
@@ -237,6 +239,8 @@ def process_stk_query_result(payment_id, result):
             ])
             sale.status = Sale.Status.COMPLETE
             sale.save(update_fields=["status"])
+            from apps.commissions.services import accrue_sale_commissions
+            accrue_sale_commissions(sale.pk)
             return "success"
 
         for item in sale.items.select_related("variant").all():
