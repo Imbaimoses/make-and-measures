@@ -16,10 +16,10 @@
 
     {% if is_admin_summary %}
     <section class="business-summary-kpis" aria-label="This month's business performance">
-        <article class="business-kpi-card"><span>SALES REVENUE · THIS MONTH</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong><small>Completed sales only</small></article>
-        <article class="business-kpi-card"><span>IMMEDIATE PROFIT · THIS MONTH</span><strong>KSh {{ gross_profit_month|floatformat:2 }}</strong><small>Revenue less product cost</small></article>
-        <article class="business-kpi-card"><span>PARTNER PROFIT · THIS MONTH</span><strong>KSh {{ partner_profit_month|floatformat:2 }}</strong><small>Partner earnings recorded</small></article>
-        <article class="business-kpi-card business-kpi-highlight"><span>FINAL BUSINESS PROFIT · THIS MONTH</span><strong>KSh {{ net_profit_month|floatformat:2 }}</strong><small>After partner earnings and expenses</small></article>
+        <article class="business-kpi-card good"><span>SALES REVENUE · THIS MONTH</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong><small>Completed sales only</small></article>
+        <article class="business-kpi-card good"><span>IMMEDIATE PROFIT · THIS MONTH</span><strong>KSh {{ gross_profit_month|floatformat:2 }}</strong><small>Revenue less product cost</small></article>
+        <article class="business-kpi-card good"><span>PARTNER PROFIT · THIS MONTH</span><strong>KSh {{ partner_profit_month|floatformat:2 }}</strong><small>Partner earnings recorded</small></article>
+        <article class="business-kpi-card {% if net_profit_month >= 0 %}good{% else %}danger{% endif %} business-kpi-highlight"><span>FINAL BUSINESS PROFIT · THIS MONTH</span><strong>KSh {{ net_profit_month|floatformat:2 }}</strong><small>After partner earnings and expenses</small></article>
     </section>
     <section class="business-summary-periods">
         <div class="business-section-heading"><div><h2>Financial performance</h2><p>Compare the business across three reporting periods.</p></div></div>
@@ -28,29 +28,43 @@
                 <div class="summary-metric-row"><span>Sales revenue</span><strong>KSh {{ revenue_today|floatformat:2 }}</strong></div>
                 <div class="summary-metric-row"><span>Immediate profit</span><strong>KSh {{ gross_profit_today|floatformat:2 }}</strong></div>
                 <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ partner_profit_today|floatformat:2 }}</strong></div>
-                <div class="summary-metric-row"><span>Operating expenses</span><strong>KSh {{ expense_today|floatformat:2 }}</strong></div>
-                <div class="summary-metric-row summary-final-profit"><span>Final business profit</span><strong>KSh {{ net_profit_today|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row expense-{{ expense_statuses.today }}"><span>Operating expenses</span><strong>KSh {{ expense_today|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row summary-final-profit {% if net_profit_today < 0 %}danger{% else %}good{% endif %}"><span>Final business profit</span><strong>KSh {{ net_profit_today|floatformat:2 }}</strong></div>
             </article>
             <article class="summary-period-card"><h3>This week</h3>
                 <div class="summary-metric-row"><span>Sales revenue</span><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
                 <div class="summary-metric-row"><span>Immediate profit</span><strong>KSh {{ gross_profit_week|floatformat:2 }}</strong></div>
                 <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ partner_profit_week|floatformat:2 }}</strong></div>
-                <div class="summary-metric-row"><span>Operating expenses</span><strong>KSh {{ expense_week|floatformat:2 }}</strong></div>
-                <div class="summary-metric-row summary-final-profit"><span>Final business profit</span><strong>KSh {{ net_profit_week|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row expense-{{ expense_statuses.week }}"><span>Operating expenses</span><strong>KSh {{ expense_week|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row summary-final-profit {% if net_profit_week < 0 %}danger{% else %}good{% endif %}"><span>Final business profit</span><strong>KSh {{ net_profit_week|floatformat:2 }}</strong></div>
             </article>
             <article class="summary-period-card"><h3>This month</h3>
                 <div class="summary-metric-row"><span>Sales revenue</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
                 <div class="summary-metric-row"><span>Immediate profit</span><strong>KSh {{ gross_profit_month|floatformat:2 }}</strong></div>
                 <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ partner_profit_month|floatformat:2 }}</strong></div>
-                <div class="summary-metric-row"><span>Operating expenses</span><strong>KSh {{ expense_month|floatformat:2 }}</strong></div>
-                <div class="summary-metric-row summary-final-profit"><span>Final business profit</span><strong>KSh {{ net_profit_month|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row expense-{{ expense_statuses.month }}"><span>Operating expenses</span><strong>KSh {{ expense_month|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row summary-final-profit {% if net_profit_month < 0 %}danger{% else %}good{% endif %}"><span>Final business profit</span><strong>KSh {{ net_profit_month|floatformat:2 }}</strong></div>
             </article>
         </div>
     </section>
     <section class="business-summary-analysis">
         <article class="business-summary-panel business-summary-chart">
             <div class="business-section-heading"><div><h2>Sales trend</h2><p>Business revenue over the last seven days.</p></div><span class="chart-period">LAST 7 DAYS</span></div>
-            <div class="sales-bars">{% for point in sales_trend %}<div class="sales-bar-column"><strong>KSh {{ point.amount|floatformat:0 }}</strong><div class="sales-bar-track"><i style="height:{{ point.bar_width }}%"></i></div><span>{{ point.date|date:"D" }}</span></div>{% endfor %}</div>
+            <div class="financial-chart-legend"><span class="legend-revenue">Revenue</span><span class="legend-gross">Immediate profit</span><span class="legend-partner">Partner earnings</span><span class="legend-expense">Expenses</span><span class="legend-net">Final profit</span></div>
+            <div class="financial-chart" role="img" aria-label="Seven-day comparison of revenue, immediate profit, partner earnings, expenses and final profit">
+                {% for point in sales_trend %}
+                <div class="financial-chart-day">
+                    <div class="financial-chart-bars">
+                        <span class="financial-bar revenue" style="height:{{ point.amount_width }}%" title="Revenue: KSh {{ point.amount|floatformat:2 }}"></span>
+                        <span class="financial-bar gross" style="height:{{ point.gross_profit_width }}%" title="Immediate profit: KSh {{ point.gross_profit|floatformat:2 }}"></span>
+                        <span class="financial-bar partner" style="height:{{ point.partner_profit_width }}%" title="Partner earnings: KSh {{ point.partner_profit|floatformat:2 }}"></span>
+                        <span class="financial-bar expense" style="height:{{ point.expenses_width }}%" title="Expenses: KSh {{ point.expenses|floatformat:2 }}"></span>
+                        <span class="financial-bar net {% if point.net_profit < 0 %}negative{% endif %}" style="height:{{ point.net_profit_width }}%" title="Final profit: KSh {{ point.net_profit|floatformat:2 }}"></span>
+                    </div>
+                    <span class="financial-chart-day-label">{{ point.date|date:"D" }}</span>
+                </div>
+                {% endfor %}
+            </div>
             <div class="best-day-line"><span>Highest sales day</span><strong>{{ best_sales_day.date|date:"D, d M" }} · KSh {{ best_sales_day.amount|floatformat:2 }}</strong></div>
             <div class="summary-comparisons">
                 <div class="comparison-row"><div><span>Week-on-week sales</span><small>Previous week: KSh {{ revenue_previous_week|floatformat:2 }}</small></div><strong>{% if week_growth_percent != None %}{{ week_growth_percent }}%{% else %}—{% endif %}</strong></div>
@@ -73,10 +87,11 @@
         </article>
         <article class="business-summary-panel">
             <div class="business-section-heading"><div><h2>Stock attention</h2><p>Items that may need management attention.</p></div></div>
-            <h3 class="business-list-label">Slow-moving products</h3>
-            {% for product in slow_moving_products %}<div class="business-list-row"><span>{{ product }}<small>No completed sale in 30 days</small></span></div>{% empty %}<p class="insight-empty">No slow-moving products identified.</p>{% endfor %}
-            <h3 class="business-list-label">Low-stock alerts</h3>
-            {% for variant in low_stock_variants %}<div class="business-list-row"><span>{{ variant.product.name }} · Size {{ variant.size }}</span><strong>{{ variant.stock_quantity }} left</strong></div>{% empty %}<p class="insight-empty">No low-stock variants identified.</p>{% endfor %}
+            <h3 class="business-list-label">Sales &amp; stock risks</h3>
+            {% for product in stock_attention_products %}<div class="business-list-row stock-alert-{{ product.severity }}"><span>{{ product.name }}<small>{{ product.message }}</small></span><strong>{% if product.severity == "danger" %}DANGER{% else %}WATCH{% endif %}</strong></div>{% empty %}<p class="insight-empty">No ageing or unsold products need attention.</p>{% endfor %}
+            <h3 class="business-list-label">Stock availability</h3>
+            {% for variant in low_stock_variants %}<div class="business-list-row {% if variant.stock_quantity == 0 %}stock-alert-danger{% else %}stock-alert-warning{% endif %}"><span>{{ variant.product.name }} · Size {{ variant.size }}</span><strong>{% if variant.stock_quantity == 0 %}OUT OF STOCK{% else %}{{ variant.stock_quantity }} left{% endif %}</strong></div>{% empty %}<p class="insight-empty">No low-stock variants identified.</p>{% endfor %}
+            <p class="stock-alert-key"><span>Yellow: healthy</span><span>Orange: watch</span><span>Red: danger</span></p>
             <p class="stock-ageing-note">{{ stock_ageing_note }}</p>
         </article>
     </section>
@@ -97,7 +112,18 @@
     <section class="business-summary-analysis">
         <article class="business-summary-panel business-summary-chart">
             <div class="business-section-heading"><div><h2>My sales trend</h2><p>Your revenue over the last seven days.</p></div><span class="chart-period">LAST 7 DAYS</span></div>
-            <div class="sales-bars">{% for point in sales_trend %}<div class="sales-bar-column"><strong>KSh {{ point.amount|floatformat:0 }}</strong><div class="sales-bar-track"><i style="height:{{ point.bar_width }}%"></i></div><span>{{ point.date|date:"D" }}</span></div>{% endfor %}</div>
+            <div class="financial-chart-legend"><span class="legend-revenue">My sales</span><span class="legend-partner">My profit</span></div>
+            <div class="financial-chart partner-financial-chart" role="img" aria-label="Seven-day comparison of your sales and personal profit">
+                {% for point in sales_trend %}
+                <div class="financial-chart-day">
+                    <div class="financial-chart-bars">
+                        <span class="financial-bar revenue" style="height:{{ point.amount_width }}%" title="My sales: KSh {{ point.amount|floatformat:2 }}"></span>
+                        <span class="financial-bar partner" style="height:{{ point.partner_profit_width }}%" title="My profit: KSh {{ point.partner_profit|floatformat:2 }}"></span>
+                    </div>
+                    <span class="financial-chart-day-label">{{ point.date|date:"D" }}</span>
+                </div>
+                {% endfor %}
+            </div>
             <div class="best-day-line"><span>My highest sales day</span><strong>{{ best_sales_day.date|date:"D, d M" }} · KSh {{ best_sales_day.amount|floatformat:2 }}</strong></div>
         </article>
         <article class="business-summary-panel">
