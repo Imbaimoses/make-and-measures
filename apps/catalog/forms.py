@@ -88,6 +88,7 @@ class ProductVariantForm(forms.ModelForm):
     )
     variant_sku = forms.CharField(
         required=False,
+        empty_value=None,
         widget=forms.HiddenInput(),
     )
 
