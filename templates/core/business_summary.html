@@ -1,0 +1,123 @@
+{% extends "core/workspace_base.html" %}
+{% load static %}
+{% block title %}Business Summary{% endblock %}
+{% block workspace_heading %}Business Summary{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashboard-performance.css' %}?v=4"><link rel="stylesheet" href="{% static 'css/business-summary.css' %}?v=1">{% endblock %}
+{% block content %}
+<section class="business-summary-page">
+    <header class="business-summary-header">
+        <div>
+            <span class="eyebrow">{% if is_admin_summary %}MANAGEMENT REPORT{% else %}PERSONAL PERFORMANCE{% endif %}</span>
+            <h1>{% if is_admin_summary %}Business Summary{% else %}My Business Summary{% endif %}</h1>
+            <p>{% if is_admin_summary %}A clear view of sales, profit, partner earnings and business performance.{% else %}Track your completed sales and personal earnings in one place.{% endif %}</p>
+        </div>
+        <span class="live-indicator"><i></i> UPDATED {{ dashboard_refreshed_at|date:"d M, H:i" }}</span>
+    </header>
+
+    {% if is_admin_summary %}
+    <section class="business-summary-kpis" aria-label="This month's business performance">
+        <article class="business-kpi-card"><span>SALES REVENUE · THIS MONTH</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong><small>Completed sales only</small></article>
+        <article class="business-kpi-card"><span>IMMEDIATE PROFIT · THIS MONTH</span><strong>KSh {{ gross_profit_month|floatformat:2 }}</strong><small>Revenue less product cost</small></article>
+        <article class="business-kpi-card"><span>PARTNER PROFIT · THIS MONTH</span><strong>KSh {{ partner_profit_month|floatformat:2 }}</strong><small>Partner earnings recorded</small></article>
+        <article class="business-kpi-card business-kpi-highlight"><span>FINAL BUSINESS PROFIT · THIS MONTH</span><strong>KSh {{ net_profit_month|floatformat:2 }}</strong><small>After partner earnings and expenses</small></article>
+    </section>
+    <section class="business-summary-periods">
+        <div class="business-section-heading"><div><h2>Financial performance</h2><p>Compare the business across three reporting periods.</p></div></div>
+        <div class="summary-period-grid">
+            <article class="summary-period-card"><h3>Today</h3>
+                <div class="summary-metric-row"><span>Sales revenue</span><strong>KSh {{ revenue_today|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row"><span>Immediate profit</span><strong>KSh {{ gross_profit_today|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ partner_profit_today|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row"><span>Operating expenses</span><strong>KSh {{ expense_today|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row summary-final-profit"><span>Final business profit</span><strong>KSh {{ net_profit_today|floatformat:2 }}</strong></div>
+            </article>
+            <article class="summary-period-card"><h3>This week</h3>
+                <div class="summary-metric-row"><span>Sales revenue</span><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row"><span>Immediate profit</span><strong>KSh {{ gross_profit_week|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ partner_profit_week|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row"><span>Operating expenses</span><strong>KSh {{ expense_week|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row summary-final-profit"><span>Final business profit</span><strong>KSh {{ net_profit_week|floatformat:2 }}</strong></div>
+            </article>
+            <article class="summary-period-card"><h3>This month</h3>
+                <div class="summary-metric-row"><span>Sales revenue</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row"><span>Immediate profit</span><strong>KSh {{ gross_profit_month|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row"><span>Partner profit (20%)</span><strong>KSh {{ partner_profit_month|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row"><span>Operating expenses</span><strong>KSh {{ expense_month|floatformat:2 }}</strong></div>
+                <div class="summary-metric-row summary-final-profit"><span>Final business profit</span><strong>KSh {{ net_profit_month|floatformat:2 }}</strong></div>
+            </article>
+        </div>
+    </section>
+    <section class="business-summary-analysis">
+        <article class="business-summary-panel business-summary-chart">
+            <div class="business-section-heading"><div><h2>Sales trend</h2><p>Business revenue over the last seven days.</p></div><span class="chart-period">LAST 7 DAYS</span></div>
+            <div class="sales-bars">{% for point in sales_trend %}<div class="sales-bar-column"><strong>KSh {{ point.amount|floatformat:0 }}</strong><div class="sales-bar-track"><i style="height:{{ point.bar_width }}%"></i></div><span>{{ point.date|date:"D" }}</span></div>{% endfor %}</div>
+            <div class="best-day-line"><span>Highest sales day</span><strong>{{ best_sales_day.date|date:"D, d M" }} · KSh {{ best_sales_day.amount|floatformat:2 }}</strong></div>
+            <div class="summary-comparisons">
+                <div class="comparison-row"><div><span>Week-on-week sales</span><small>Previous week: KSh {{ revenue_previous_week|floatformat:2 }}</small></div><strong>{% if week_growth_percent != None %}{{ week_growth_percent }}%{% else %}—{% endif %}</strong></div>
+                <div class="comparison-row"><div><span>Month-on-month sales</span><small>Previous month: KSh {{ revenue_previous_month|floatformat:2 }}</small></div><strong>{% if month_growth_percent != None %}{{ month_growth_percent }}%{% else %}—{% endif %}</strong></div>
+            </div>
+        </article>
+        <article class="business-summary-panel">
+            <div class="business-section-heading"><div><h2>Sales at a glance</h2><p>Pairs sold from completed transactions.</p></div></div>
+            <div class="business-stat-row"><span>Pairs sold today</span><strong>{{ pairs_today }}</strong></div>
+            <div class="business-stat-row"><span>Pairs sold this week</span><strong>{{ pairs_week }}</strong></div>
+            <div class="business-stat-row"><span>Pairs sold this month</span><strong>{{ pairs_month }}</strong></div>
+        </article>
+    </section>
+    <section class="business-summary-analysis business-summary-lists">
+        <article class="business-summary-panel">
+            <div class="business-section-heading"><div><h2>Best-selling shoes</h2><p>Products ranked by units sold.</p></div></div>
+            {% for product in best_selling_products %}<div class="business-list-row"><span>{{ product.name }}<small>{{ product.units }} pairs sold</small></span><strong>KSh {{ product.revenue|floatformat:2 }}</strong></div>{% empty %}<p class="insight-empty">Completed sales will populate this list.</p>{% endfor %}
+            <div class="business-section-heading business-subheading"><div><h2>Top shoe sizes</h2><p>Most frequently sold sizes.</p></div></div>
+            {% for size, units in top_sizes %}<div class="business-list-row"><span>Size {{ size }}</span><strong>{{ units }} pairs</strong></div>{% empty %}<p class="insight-empty">No size sales recorded yet.</p>{% endfor %}
+        </article>
+        <article class="business-summary-panel">
+            <div class="business-section-heading"><div><h2>Stock attention</h2><p>Items that may need management attention.</p></div></div>
+            <h3 class="business-list-label">Slow-moving products</h3>
+            {% for product in slow_moving_products %}<div class="business-list-row"><span>{{ product }}<small>No completed sale in 30 days</small></span></div>{% empty %}<p class="insight-empty">No slow-moving products identified.</p>{% endfor %}
+            <h3 class="business-list-label">Low-stock alerts</h3>
+            {% for variant in low_stock_variants %}<div class="business-list-row"><span>{{ variant.product.name }} · Size {{ variant.size }}</span><strong>{{ variant.stock_quantity }} left</strong></div>{% empty %}<p class="insight-empty">No low-stock variants identified.</p>{% endfor %}
+            <p class="stock-ageing-note">{{ stock_ageing_note }}</p>
+        </article>
+    </section>
+    {% else %}
+    <section class="business-summary-kpis partner-business-kpis">
+        <article class="business-kpi-card business-kpi-highlight"><span>MY TOTAL PROFIT</span><strong>KSh {{ my_total_profit|floatformat:2 }}</strong><small>Your accumulated earnings from completed sales.</small></article>
+        <article class="business-kpi-card"><span>MY SALES · THIS MONTH</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong><small>Your completed sales revenue</small></article>
+        <article class="business-kpi-card"><span>MY PROFIT · THIS MONTH</span><strong>KSh {{ my_profit_month|floatformat:2 }}</strong><small>Your personal earnings</small></article>
+    </section>
+    <section class="business-summary-periods">
+        <div class="business-section-heading"><div><h2>My performance</h2><p>Your sales and earnings across three reporting periods.</p></div></div>
+        <div class="summary-period-grid partner-period-grid">
+            <article class="summary-period-card"><h3>Today</h3><div class="summary-metric-row"><span>My sales</span><strong>KSh {{ revenue_today|floatformat:2 }}</strong></div><div class="summary-metric-row summary-partner-profit"><span>My profit today</span><strong>KSh {{ my_profit_today|floatformat:2 }}</strong></div><div class="business-stat-row"><span>Pairs sold</span><strong>{{ pairs_today }}</strong></div></article>
+            <article class="summary-period-card"><h3>This week</h3><div class="summary-metric-row"><span>My sales</span><strong>KSh {{ revenue_week|floatformat:2 }}</strong></div><div class="summary-metric-row summary-partner-profit"><span>My profit this week</span><strong>KSh {{ my_profit_week|floatformat:2 }}</strong></div><div class="business-stat-row"><span>Pairs sold</span><strong>{{ pairs_week }}</strong></div></article>
+            <article class="summary-period-card"><h3>This month</h3><div class="summary-metric-row"><span>My sales</span><strong>KSh {{ revenue_month|floatformat:2 }}</strong></div><div class="summary-metric-row summary-partner-profit"><span>My profit this month</span><strong>KSh {{ my_profit_month|floatformat:2 }}</strong></div><div class="business-stat-row"><span>Pairs sold</span><strong>{{ pairs_month }}</strong></div></article>
+        </div>
+    </section>
+    <section class="business-summary-analysis">
+        <article class="business-summary-panel business-summary-chart">
+            <div class="business-section-heading"><div><h2>My sales trend</h2><p>Your revenue over the last seven days.</p></div><span class="chart-period">LAST 7 DAYS</span></div>
+            <div class="sales-bars">{% for point in sales_trend %}<div class="sales-bar-column"><strong>KSh {{ point.amount|floatformat:0 }}</strong><div class="sales-bar-track"><i style="height:{{ point.bar_width }}%"></i></div><span>{{ point.date|date:"D" }}</span></div>{% endfor %}</div>
+            <div class="best-day-line"><span>My highest sales day</span><strong>{{ best_sales_day.date|date:"D, d M" }} · KSh {{ best_sales_day.amount|floatformat:2 }}</strong></div>
+        </article>
+        <article class="business-summary-panel">
+            <div class="business-section-heading"><div><h2>My sales at a glance</h2><p>Your completed transactions.</p></div></div>
+            <div class="business-stat-row"><span>Pairs sold today</span><strong>{{ pairs_today }}</strong></div>
+            <div class="business-stat-row"><span>Pairs sold this week</span><strong>{{ pairs_week }}</strong></div>
+            <div class="business-stat-row"><span>Pairs sold this month</span><strong>{{ pairs_month }}</strong></div>
+            <div class="business-stat-row"><span>My total profit</span><strong>KSh {{ my_total_profit|floatformat:2 }}</strong></div>
+        </article>
+    </section>
+    <section class="business-summary-analysis business-summary-lists">
+        <article class="business-summary-panel">
+            <div class="business-section-heading"><div><h2>My best-selling shoes</h2><p>Your products ranked by units sold.</p></div></div>
+            {% for product in best_selling_products %}<div class="business-list-row"><span>{{ product.name }}<small>{{ product.units }} pairs sold</small></span><strong>KSh {{ product.revenue|floatformat:2 }}</strong></div>{% empty %}<p class="insight-empty">Your completed sales will appear here.</p>{% endfor %}
+        </article>
+        <article class="business-summary-panel">
+            <div class="business-section-heading"><div><h2>My top shoe sizes</h2><p>Your most frequently sold sizes.</p></div></div>
+            {% for size, units in top_sizes %}<div class="business-list-row"><span>Size {{ size }}</span><strong>{{ units }} pairs</strong></div>{% empty %}<p class="insight-empty">Your size sales will appear here.</p>{% endfor %}
+        </article>
+    </section>
+    {% endif %}
+</section>
+{% endblock %}
