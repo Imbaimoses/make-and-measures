@@ -1,9 +1,10 @@
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
-from django.db.models import Q
+from django.db.models import Q, Sum
 
 
 class CommissionSettings(models.Model):
@@ -82,6 +83,19 @@ class CommissionPayout(models.Model):
         constraints = [
             models.CheckConstraint(condition=Q(amount__gt=0), name="commission_payout_positive"),
         ]
+
+    def clean(self):
+        super().clean()
+        if not self.partner_id or not self.amount:
+            return
+        earned = self.partner.earned_commissions.aggregate(total=Sum("amount_earned"))["total"] or Decimal("0.00")
+        paid_query = CommissionPayout.objects.filter(partner_id=self.partner_id)
+        if self.pk:
+            paid_query = paid_query.exclude(pk=self.pk)
+        already_paid = paid_query.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+        available = earned - already_paid
+        if self.amount > available:
+            raise ValidationError({"amount": f"Payment exceeds the outstanding commission balance of KSh {available:.2f}."})
 
     def __str__(self):
         return f"Payout {self.amount} to {self.partner}"
