@@ -79,6 +79,21 @@ class ProductForm(forms.ModelForm):
 
 
 class ProductVariantForm(forms.ModelForm):
+    # Colour and per-variant codes remain in the database for existing records,
+    # but the everyday shoe upload flow only asks for size and quantity.
+    colour = forms.CharField(
+        required=False,
+        initial="Standard",
+        widget=forms.HiddenInput(),
+    )
+    variant_sku = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput(),
+    )
+
+    def clean_colour(self):
+        return (self.cleaned_data.get("colour") or "Standard").strip() or "Standard"
+
     class Meta:
         model = ProductVariant
         fields = [
@@ -92,14 +107,6 @@ class ProductVariantForm(forms.ModelForm):
             "size": forms.TextInput(attrs={
                 "class": "form-control",
                 "placeholder": "e.g. 42",
-            }),
-            "colour": forms.TextInput(attrs={
-                "class": "form-control",
-                "placeholder": "e.g. Black",
-            }),
-            "variant_sku": forms.TextInput(attrs={
-                "class": "form-control",
-                "placeholder": "Optional variant SKU",
             }),
             "stock_quantity": forms.NumberInput(attrs={
                 "class": "form-control",
