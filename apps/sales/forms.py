@@ -76,8 +76,14 @@ class SaleCheckoutForm(forms.Form):
             cleaned["customer_phone"] = ""
             cleaned["manual_reference"] = ""
         elif method in {Sale.PaymentMethod.BUYGOODS, Sale.PaymentMethod.POCHI}:
-            if not cleaned.get("manual_reference"):
+            reference = cleaned.get("manual_reference", "")
+            if not reference:
                 self.add_error("manual_reference", "Enter the M-Pesa transaction code.")
+            elif Sale.objects.filter(mpesa_reference__iexact=reference).exists():
+                self.add_error(
+                    "manual_reference",
+                    "This M-Pesa transaction code has already been recorded. Check the receipt and enter the correct code.",
+                )
             if not cleaned.get("manual_payment_received"):
                 self.add_error(
                     "manual_payment_received",
